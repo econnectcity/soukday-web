@@ -40,6 +40,7 @@ import {
 } from "@/redux/slices/productFilterSlice";
 import NoOrderSvg from "@/assets/not_found_images/No_Orders.svg";
 import Image from "next/image";
+import { useCart } from "@/context/SoukdayCartContext";
 
 const findCategoryPath = (categories, targetId) => {
   if (!categories || !Array.isArray(categories)) return null;
@@ -62,6 +63,9 @@ const Products = () => {
   const dispatch = useDispatch();
   const router = useLocalizedRouter();
   const city = useSelector((state) => state.City);
+  const { selectedAddress } = useCart();
+  const activeLat = selectedAddress?.lat ?? selectedAddress?.latitude ?? city?.city?.latitude ?? 45.5017;
+  const activeLng = selectedAddress?.lng ?? selectedAddress?.longitude ?? city?.city?.longitude ?? -73.5673;
   // const [subCategories, setSubCategories] = useState([]);
   // const [isSubCatLoading, setIsSubCatLoading] = useState(false);
   const filter = useSelector((state) => state.ProductFilter);
@@ -177,89 +181,28 @@ const Products = () => {
       seller_id: filter?.seller_id,
       country_id: filter?.country_id,
       section_id: filter?.section_id,
+      filter_deliverable: 1,
+      ...(selectedAddress?.city ? { city: selectedAddress.city } : {}),
+      ...(selectedAddress?.state ? { state: selectedAddress.state } : {}),
+      ...(selectedAddress?.country ? { country: selectedAddress.country } : {}),
     };
 
     try {
       const res = await api.getProductByFilter({
-        latitude: city?.city?.latitude || 45.5017,
-        longitude: city?.city?.longitude || -73.5673,
+        latitude: activeLat,
+        longitude: activeLng,
         filters: filterParams,
       });
-      if (res && Array.isArray(res.data) && res.data.length > 0) {
+      if (res && Array.isArray(res.data)) {
         return res;
       }
-      if (debouncedSearch && (!res?.data || res.data.length === 0)) {
-        const q = debouncedSearch.toLowerCase().trim();
-        const matched = PRODUCTS.filter((p) =>
-          (p.name && p.name.toLowerCase().includes(q)) ||
-          (p.storeName && p.storeName.toLowerCase().includes(q)) ||
-          (p.brand && p.brand.toLowerCase().includes(q)) ||
-          (p.categorySlug && p.categorySlug.toLowerCase().includes(q))
-        );
-        if (matched.length > 0) {
-          return {
-            status: 1,
-            message: "Products fetched",
-            total: matched.length,
-            data: matched.map((m) => ({
-              id: m.id,
-              name: m.name,
-              translations: { name: m.name },
-              slug: m.slug,
-              image_url: m.image,
-              price: m.price,
-              discounted_price: m.originalPrice ? m.price : 0,
-              seller_name: m.storeName,
-              seller: { store_name: m.storeName },
-              variants: [
-                {
-                  id: m.variantId || m.id,
-                  price: m.price,
-                  discounted_price: m.originalPrice ? m.price : 0,
-                  stock_unit_name: m.unit,
-                  unit: m.unit,
-                },
-              ],
-            })),
-          };
-        }
-      }
-      return res || { status: 1, total: 0, data: [] };
+      return {
+        status: 1,
+        message: res?.message || "No products found",
+        total: 0,
+        data: [],
+      };
     } catch (err) {
-      if (debouncedSearch) {
-        const q = debouncedSearch.toLowerCase().trim();
-        const matched = PRODUCTS.filter((p) =>
-          (p.name && p.name.toLowerCase().includes(q)) ||
-          (p.storeName && p.storeName.toLowerCase().includes(q)) ||
-          (p.brand && p.brand.toLowerCase().includes(q)) ||
-          (p.categorySlug && p.categorySlug.toLowerCase().includes(q))
-        );
-        return {
-          status: 1,
-          message: "Products fetched fallback",
-          total: matched.length,
-          data: matched.map((m) => ({
-            id: m.id,
-            name: m.name,
-            translations: { name: m.name },
-            slug: m.slug,
-            image_url: m.image,
-            price: m.price,
-            discounted_price: m.originalPrice ? m.price : 0,
-            seller_name: m.storeName,
-            seller: { store_name: m.storeName },
-            variants: [
-              {
-                id: m.variantId || m.id,
-                price: m.price,
-                discounted_price: m.originalPrice ? m.price : 0,
-                stock_unit_name: m.unit,
-                unit: m.unit,
-              },
-            ],
-          })),
-        };
-      }
       throw err;
     }
   };
@@ -276,8 +219,11 @@ const Products = () => {
     queryKey: [
       "products",
       { ...filter, search: debouncedSearch },
-      city?.city?.latitude || 45.5017,
-      city?.city?.longitude || -73.5673,
+      activeLat,
+      activeLng,
+      selectedAddress?.city,
+      selectedAddress?.state,
+      selectedAddress?.country,
       language?.id,
       resolvedCategory,
       activeModuleId,

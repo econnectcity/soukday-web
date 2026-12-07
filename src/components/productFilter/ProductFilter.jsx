@@ -22,6 +22,7 @@ import { FaChevronDown } from "react-icons/fa";
 import { Checkbox } from "@/components/ui/checkbox";
 // import { resetSelectedCategories } from "@/redux/slices/productFilterSlice";
 import FilterSkeleton from "./FilterSkeleton";
+import { useCart } from "@/context/SoukdayCartContext";
 
 const Filter = ({
   setProductResult,
@@ -39,6 +40,9 @@ const Filter = ({
   const city = useSelector((state) => state.City);
   const language = useSelector((state) => state.Language.selectedLanguage);
   const activeModuleId = useSelector((state) => state.Module.activeModuleId);
+  const { selectedAddress } = useCart();
+  const activeLat = selectedAddress?.lat ?? selectedAddress?.latitude ?? city?.city?.latitude ?? 45.5017;
+  const activeLng = selectedAddress?.lng ?? selectedAddress?.longitude ?? city?.city?.longitude ?? -73.5673;
   const dispatch = useDispatch();
   const [categories, setCategories] = useState(null);
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -104,29 +108,40 @@ const Filter = ({
       setLoadingSellers(true);
       try {
         const result = await api.getSellers({
-          latitude: city?.city?.latitude || 45.5017,
-          longitude: city?.city?.longitude || -73.5673,
+          latitude: activeLat,
+          longitude: activeLng,
           limit: sellerLimit,
           offset: sOffset,
+          filter_deliverable: 1,
+          city: selectedAddress?.city,
+          state: selectedAddress?.state,
+          country: selectedAddress?.country,
         });
-        if (result.status === 1) {
+        if (result?.status === 1 && Array.isArray(result?.data)) {
           setSellers((prevSellers) => {
-            if (prevSellers == null) {
-              return result?.data;
+            if (prevSellers == null || sOffset === 0) {
+              return result.data;
             } else {
-              return [...prevSellers, ...result?.data];
+              return [...prevSellers, ...result.data];
             }
           });
-          setTotalSeller(result?.total);
+          setTotalSeller(result?.total || result.data.length);
+        } else if (sOffset === 0) {
+          setSellers([]);
+          setTotalSeller(0);
         }
         // setSellers(result?.data);
       } catch (error) {
         console.log("Error", error);
+        if (sOffset === 0) {
+          setSellers([]);
+          setTotalSeller(0);
+        }
       } finally {
         setLoadingSellers(false);
       }
     },
-    [city?.city?.latitude, city?.city?.longitude, language?.id],
+    [activeLat, activeLng, selectedAddress?.city, selectedAddress?.state, selectedAddress?.country, language?.id, activeModuleId],
   );
 
   // const fetchCategories = async () => {

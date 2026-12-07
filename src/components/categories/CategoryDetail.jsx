@@ -232,7 +232,14 @@ const CategoryDetail = () => {
       const result = await api.getProductByFilter({
         latitude: lat,
         longitude: lng,
-        filters: { ...filterParams, category_slug: categorySlug },
+        filters: {
+          ...filterParams,
+          category_slug: categorySlug,
+          filter_deliverable: 1,
+          ...(selectedAddress?.city ? { city: selectedAddress.city } : {}),
+          ...(selectedAddress?.state ? { state: selectedAddress.state } : {}),
+          ...(selectedAddress?.country ? { country: selectedAddress.country } : {}),
+        },
       });
 
       if (result && result.status === 1 && Array.isArray(result.data) && result.data.length > 0) {
@@ -244,30 +251,13 @@ const CategoryDetail = () => {
         }
         settotalProducts(result.total);
       } else {
-        // Fallback to rich mock catalog for this category if API returned no items
-        const fallback = getFallbackMockProducts(categorySlug);
-        if (fallback.length > 0) {
-          if (targetOffset === 0) {
-            setProductResult(fallback);
-          } else {
-            setProductResult((prev) => [...prev, ...fallback]);
-          }
-          settotalProducts(fallback.length);
-        } else {
-          setProductResult([]);
-          settotalProducts(0);
-        }
-      }
-    } catch (error) {
-      console.warn("Error fetching category products, applying catalog fallback:", error);
-      const fallback = getFallbackMockProducts(categorySlug);
-      if (fallback.length > 0) {
-        setProductResult(fallback);
-        settotalProducts(fallback.length);
-      } else {
         setProductResult([]);
         settotalProducts(0);
       }
+    } catch (error) {
+      console.warn("Error fetching category products:", error);
+      setProductResult([]);
+      settotalProducts(0);
     } finally {
       setLoading(false);
       setIsLoadMoreLoading(false);

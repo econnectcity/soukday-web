@@ -5,15 +5,17 @@ import VerticleProductCard from "../productcards/VerticleProductCard";
 import { t } from "@/utils/translation";
 import CardSkeleton from "../skeleton/CardSkeleton";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useCart } from "@/context/SoukdayCartContext";
 
 const HomeAllProducts = () => {
   const city = useSelector((state) => state.City.city);
   const setting = useSelector((state) => state.Setting.setting);
+  const { selectedAddress } = useCart();
 
   const totalProductsPerPage = 12;
 
-  const latitude = city?.latitude || setting?.default_city?.latitude;
-  const longitude = city?.longitude || setting?.default_city?.longitude;
+  const latitude = selectedAddress?.lat ?? selectedAddress?.latitude ?? city?.latitude ?? setting?.default_city?.latitude;
+  const longitude = selectedAddress?.lng ?? selectedAddress?.longitude ?? city?.longitude ?? setting?.default_city?.longitude;
   const language = useSelector((state) => state.Language.selectedLanguage);
 
   const {
@@ -23,7 +25,7 @@ const HomeAllProducts = () => {
     isLoading,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["home-all-products", latitude, longitude,language?.id],
+    queryKey: ["home-all-products", latitude, longitude, selectedAddress?.city, selectedAddress?.state, selectedAddress?.country, language?.id],
     queryFn: async ({ pageParam = 0 }) => {
       const response = await api.getProductByFilter({
         latitude,
@@ -31,6 +33,10 @@ const HomeAllProducts = () => {
         filters: {
           limit: totalProductsPerPage,
           offset: pageParam,
+          filter_deliverable: 1,
+          ...(selectedAddress?.city ? { city: selectedAddress.city } : {}),
+          ...(selectedAddress?.state ? { state: selectedAddress.state } : {}),
+          ...(selectedAddress?.country ? { country: selectedAddress.country } : {}),
         },
       });
       return response;
@@ -45,7 +51,7 @@ const HomeAllProducts = () => {
     enabled: !!(latitude && longitude),
   });
 
-  const allProducts = data?.pages?.flatMap((page) => page.data) || [];
+  const allProducts = data?.pages?.flatMap((page) => page?.data ?? []) || [];
 
   const placeholderItems = Array.from({ length: 12 }).map((_, index) => index);
 

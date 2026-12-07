@@ -9,32 +9,48 @@ import * as api from "@/api/apiRoutes"
 import { useSelector } from 'react-redux';
 import { isRtl } from '@/lib/utils';
 import { IoMdArrowBack, IoMdArrowForward } from "react-icons/io";
+import { useCart } from '@/context/SoukdayCartContext';
 
 const SimilarProducts = ({ slug, tag_names }) => {
     const rtl = isRtl()
     const city = useSelector(state => state.City.city)
     const language = useSelector(state => state.Language.selectedLanguage)
+    const { selectedAddress } = useCart();
 
     const [similarProducts, setSimilarProducts] = useState([])
     const [totalSimilarProducts, setTotalSimilarProducts] = useState(0)
     const [offset, setOffset] = useState(0)
 
+    const activeLat = selectedAddress?.lat ?? selectedAddress?.latitude ?? city?.latitude;
+    const activeLng = selectedAddress?.lng ?? selectedAddress?.longitude ?? city?.longitude;
 
     const productPerPage = 10;
 
     useEffect(() => {
-        if (tag_names && city) {
+        if (tag_names && activeLat && activeLng) {
             handleFetchSimilarProducts(tag_names)
         }
-    }, [offset, city])
+    }, [offset, activeLat, activeLng, selectedAddress?.city, selectedAddress?.state, selectedAddress?.country])
 
     const handleFetchSimilarProducts = async (localTagNames) => {
         try {
-            const response = await api.getProductByFilter({ latitude: city?.latitude, longitude: city?.longitude, tag_names: localTagNames, slug: slug })
-            setSimilarProducts(response.data)
-            setTotalSimilarProducts(response.total)
+            const response = await api.getProductByFilter({
+                latitude: activeLat,
+                longitude: activeLng,
+                tag_names: localTagNames,
+                slug: slug,
+                filters: {
+                    filter_deliverable: 1,
+                    ...(selectedAddress?.city ? { city: selectedAddress.city } : {}),
+                    ...(selectedAddress?.state ? { state: selectedAddress.state } : {}),
+                    ...(selectedAddress?.country ? { country: selectedAddress.country } : {}),
+                },
+            })
+            setSimilarProducts(response?.data || [])
+            setTotalSimilarProducts(response?.total || 0)
         } catch (error) {
             console.log("Error", error)
+            setSimilarProducts([])
         }
     }
 

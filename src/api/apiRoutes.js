@@ -1007,12 +1007,25 @@ export const getSeller = async ({ seller_id, slug, product_id }) => {
   return response.data;
 };
 
-export const getSellers = async ({ limit, offset, latitude, longitude }) => {
+export const getSellers = async ({
+  limit,
+  offset,
+  latitude,
+  longitude,
+  filter_deliverable,
+  city,
+  state,
+  country,
+}) => {
   const params = {
     limit,
     offset,
     latitude,
     longitude,
+    ...(filter_deliverable !== undefined ? { filter_deliverable } : {}),
+    ...(city ? { city } : {}),
+    ...(state ? { state } : {}),
+    ...(country ? { country } : {}),
   };
   const response = await api.get(`${apiEndPoints.getShopBySellers}`, {
     params,

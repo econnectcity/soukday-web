@@ -7,10 +7,12 @@ import { setFilterBySeller } from '@/redux/slices/productFilterSlice'
 import { useRouter } from 'next/router'
 import CardSkeleton from '../skeleton/CardSkeleton'
 import { useRedirectHomeOnModuleChange } from '@/utils/useRedirectHomeOnModuleChange'
+import { useCart } from '@/context/SoukdayCartContext'
 const SellerListing = () => {
     const router = useRouter()
     const dispatch = useDispatch()
     const city = useSelector(state => state.City.city);
+    const { selectedAddress, openAddressModal } = useCart();
 
     // A user module switch invalidates this module's sellers → go home.
     useRedirectHomeOnModuleChange();
@@ -18,23 +20,35 @@ const SellerListing = () => {
     const [sellers, setSellers] = useState([])
     const [isLoading, setIsLoading] = useState(false)
 
+    const activeLat = selectedAddress?.lat ?? selectedAddress?.latitude ?? city?.latitude ?? 45.5017;
+    const activeLng = selectedAddress?.lng ?? selectedAddress?.longitude ?? city?.longitude ?? -73.5673;
+
     const handleFetchSellers = async () => {
         setIsLoading(true)
         try {
             const response = await api.getSellers({
-                latitude: city?.latitude,
-                longitude: city?.longitude
+                latitude: activeLat,
+                longitude: activeLng,
+                filter_deliverable: 1,
+                city: selectedAddress?.city,
+                state: selectedAddress?.state,
+                country: selectedAddress?.country,
             })
-            setSellers(response?.data);
+            if (response?.status === 1 && Array.isArray(response?.data)) {
+                setSellers(response.data);
+            } else {
+                setSellers([]);
+            }
         } catch (error) {
             console.log("Error:", error)
+            setSellers([]);
         }
         setIsLoading(false)
     }
 
     useEffect(() => {
         handleFetchSellers()
-    }, [])
+    }, [activeLat, activeLng, selectedAddress?.city, selectedAddress?.state, selectedAddress?.country])
 
     const handleSellerClick = (seller) => {
         dispatch(setFilterBySeller({ data: seller?.id }));
@@ -51,6 +65,23 @@ const SellerListing = () => {
         <section>
             <BreadCrumb />
             <div className='container'>
+                {!isLoading && (!sellers || sellers.length === 0) ? (
+                    <div className='my-10 mx-auto max-w-lg rounded-2xl border border-stone-200 bg-stone-50 p-8 text-center'>
+                        <h3 className='text-lg font-bold text-stone-900 mb-2'>
+                            Aucun commerce disponible à cette adresse
+                        </h3>
+                        <p className='text-sm text-stone-600 mb-5'>
+                            Aucun magasin ne couvre actuellement {selectedAddress?.postalCode || selectedAddress?.city || 'cette zone'} dans son rayon de livraison.
+                        </p>
+                        <button
+                            type='button'
+                            onClick={openAddressModal}
+                            className='inline-flex items-center justify-center rounded-full bg-[#F68B62] hover:bg-[#e07750] px-5 py-2.5 text-sm font-semibold text-white transition-colors'
+                        >
+                            Changer d’adresse de livraison
+                        </button>
+                    </div>
+                ) : (
                 <div className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-2 h-auto my-5 px-2`}>
                     {
                         sellers && sellers?.map((seller) => {
@@ -69,6 +100,7 @@ const SellerListing = () => {
                     ))
                     }
                 </div>
+                )}
 
             </div>
         </section>

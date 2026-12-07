@@ -112,43 +112,51 @@ export default function Header() {
           const res = await api.getProductByFilter({
             latitude: lat,
             longitude: lng,
-            filters: { search: clean, limit: 6 },
+            filters: {
+              search: clean,
+              limit: 6,
+              filter_deliverable: 1,
+              ...(selectedAddress?.city ? { city: selectedAddress.city } : {}),
+              ...(selectedAddress?.state ? { state: selectedAddress.state } : {}),
+              ...(selectedAddress?.country ? { country: selectedAddress.country } : {}),
+            },
           });
           if (res && Array.isArray(res.data) && res.data.length > 0) {
             prodList = res.data;
           }
         } catch (apiErr) {
-          // ignore, fall back to mock
-        }
-
-        if (prodList.length === 0) {
-          const q = clean.toLowerCase();
-          const matchedMock = PRODUCTS.filter((p) =>
-            (p.name && p.name.toLowerCase().includes(q)) ||
-            (p.storeName && p.storeName.toLowerCase().includes(q)) ||
-            (p.brand && p.brand.toLowerCase().includes(q)) ||
-            (p.categorySlug && p.categorySlug.toLowerCase().includes(q))
-          ).slice(0, 6);
-          prodList = matchedMock.map((m) => ({
-            id: m.id,
-            name: m.name,
-            translations: { name: m.name },
-            slug: m.slug,
-            image_url: m.image,
-            price: m.price,
-            discounted_price: m.originalPrice ? m.price : 0,
-            seller: { store_name: m.storeName },
-            storeName: m.storeName,
-          }));
+          prodList = [];
         }
 
         const qStore = clean.toLowerCase();
-        const matchedStores = STORES.filter((s) =>
-          (s.name && s.name.toLowerCase().includes(qStore)) ||
-          (s.city && s.city.toLowerCase().includes(qStore)) ||
-          (s.typeLabel && s.typeLabel.toLowerCase().includes(qStore)) ||
-          (s.tags && s.tags.some((t) => t.toLowerCase().includes(qStore)))
-        ).slice(0, 3);
+        let matchedStores = [];
+        try {
+          const sellerRes = await api.getSellers({
+            latitude: lat,
+            longitude: lng,
+            filter_deliverable: 1,
+            city: selectedAddress?.city,
+            state: selectedAddress?.state,
+            country: selectedAddress?.country,
+          });
+          if (sellerRes?.status === 1 && Array.isArray(sellerRes?.data)) {
+            matchedStores = sellerRes.data
+              .filter((s) => {
+                const name = String(s.store_name || s.name || '').toLowerCase();
+                const addr = String(s.formatted_address || s.street || '').toLowerCase();
+                return name.includes(qStore) || addr.includes(qStore);
+              })
+              .slice(0, 3)
+              .map((s) => ({
+                id: s.id,
+                name: s.store_name || s.name,
+                slug: s.slug,
+                typeLabel: s.formatted_address || s.street || 'Livraison locale',
+              }));
+          }
+        } catch (sellerErr) {
+          matchedStores = [];
+        }
 
         setSuggestions(prodList);
         setStoreSuggestions(matchedStores);

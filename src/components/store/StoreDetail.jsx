@@ -1113,12 +1113,18 @@ export default function StoreDetail() {
                       <ShoppingBag className="w-8 h-8 text-[#F68B62]" />
                     </div>
                     <h3 className="text-lg font-black text-stone-900 mb-1">
-                      {isFrench ? 'Aucun produit disponible pour le moment' : 'No products available at the moment'}
+                      {store?.isDeliverable === false
+                        ? (isFrench ? 'Livraison indisponible à votre adresse' : 'Delivery unavailable at your address')
+                        : (isFrench ? 'Aucun produit disponible pour le moment' : 'No products available at the moment')}
                     </h3>
                     <p className="text-xs text-stone-500 max-w-sm mx-auto mb-6">
-                      {isFrench
-                        ? `Ce commerce (${storeName}) n'a pas encore configuré de catalogue de produits dans l'administration.`
-                        : `This store (${storeName}) has not yet configured a product catalog in the administration.`}
+                      {store?.isDeliverable === false
+                        ? (isFrench
+                            ? `Ce commerce (${storeName}) ne couvre pas encore ${selectedAddress?.postalCode || selectedAddress?.city || 'cette adresse'} dans son rayon de livraison.`
+                            : `This store (${storeName}) does not deliver to ${selectedAddress?.postalCode || selectedAddress?.city || 'this address'} yet.`)
+                        : (isFrench
+                            ? `Ce commerce (${storeName}) n'a pas encore configuré de catalogue de produits dans l'administration.`
+                            : `This store (${storeName}) has not yet configured a product catalog in the administration.`)}
                     </p>
                     <Link
                       href="/sellers"
