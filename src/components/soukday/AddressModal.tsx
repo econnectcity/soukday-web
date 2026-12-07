@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { setCity } from '@/redux/slices/citySlice';
 import { POPULAR_LOCATIONS } from '@/data/mockData';
 import { geocodeAddressQuery } from '@/services/soukdayApi';
-import { X, MapPin, Check, ArrowRight } from 'lucide-react';
+import { X, MapPin, ArrowRight } from 'lucide-react';
 
 export default function AddressModal() {
   const dispatch = useDispatch();
@@ -89,20 +89,6 @@ export default function AddressModal() {
       longitude: geo.lng,
     });
 
-    setIsAddressModalOpen(false);
-  };
-
-  const handleSelectLocation = (loc: typeof POPULAR_LOCATIONS[0]) => {
-    setAddressError(null);
-    setSelectedAddress({
-      address: `${loc.city}, QC`,
-      city: loc.city,
-      state: 'QC',
-      country: 'CA',
-      postalCode: loc.postalCode,
-      lat: (loc as any).lat || 45.5017,
-      lng: (loc as any).lng || -73.5673,
-    });
     setIsAddressModalOpen(false);
   };
 
@@ -189,39 +175,6 @@ export default function AddressModal() {
               <p className="text-xs font-semibold text-red-600">{addressError}</p>
             )}
           </form>
-
-          {/* Preset Quebec Locations */}
-          <div className="space-y-2 pt-2 border-t border-stone-100">
-            <div className="text-xs font-bold uppercase tracking-wider text-stone-400">
-              Ou sélectionnez une zone du Québec :
-            </div>
-            <div className="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto pr-1">
-              {POPULAR_LOCATIONS.map((loc) => {
-                const isSelected = selectedAddress?.postalCode === loc.postalCode;
-                return (
-                  <button
-                    key={loc.postalCode}
-                    type="button"
-                    onClick={() => handleSelectLocation(loc)}
-                    className={`w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#FCEFEA] text-[#F68B62] border border-[#F68B62]/40 font-bold shadow-xs'
-                        : 'bg-stone-50 hover:bg-[#FCEFEA]/50 hover:text-stone-900 text-stone-800'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <MapPin className={`w-3.5 h-3.5 ${isSelected ? 'text-[#F68B62]' : 'text-stone-400'}`} />
-                      <span>{loc.label}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-stone-500 font-mono text-[11px]">
-                      <span>{loc.postalCode}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#F68B62]" />}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
         </div>
       </div>

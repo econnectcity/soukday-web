@@ -69,7 +69,7 @@ import { IoLocationOutline, IoArrowBack, IoArrowForward } from "react-icons/io5"
 const Checkout = () => {
   const router = useLocalizedRouter();
   const dispatch = useDispatch();
-  const { clearCart, selectedAddress } = useCart();
+  const { clearCart, selectedAddress, setSelectedAddress } = useCart();
 
   const city = useSelector((state) => state.City.city);
   const cart = useSelector((state) => state.Cart);
@@ -128,11 +128,7 @@ const Checkout = () => {
     fetchAddress();
     handleFetchTimeSlots();
     getCurrentUser();
-    const orderType =
-      cart?.doorstep_delivery_mode === 0 && cart?.self_pickup_mode === 1
-        ? "selfpickup"
-        : "doorstep";
-    handleOrderType(orderType);
+    handleOrderType("doorstep");
   }, []);
 
   useEffect(() => {
@@ -145,6 +141,7 @@ const Checkout = () => {
     cart?.cart,
     cart?.promo_code,
     checkout?.address,
+    selectedAddress,
     cart?.cartProducts,
     checkout?.orderType,
     checkout?.timeSlot,
@@ -187,6 +184,46 @@ const Checkout = () => {
     }
   }, [checkout?.address]);
 
+  useEffect(() => {
+    if (!checkout?.address && selectedAddress) {
+      setDeliveryForm((prev) => ({
+        ...prev,
+        street: selectedAddress.street || prev.street,
+        city: selectedAddress.city || prev.city,
+        state: selectedAddress.state || prev.state,
+        postalCode: selectedAddress.postalCode || prev.postalCode,
+      }));
+    }
+  }, [selectedAddress, checkout?.address]);
+
+  const handlePostalCodeBlur = async () => {
+    const cleanPostal = (deliveryForm.postalCode || "").trim();
+    if (!cleanPostal || cleanPostal.length < 4) return;
+    if (
+      selectedAddress?.postalCode &&
+      selectedAddress.postalCode.replace(/\s+/g, "").toUpperCase() ===
+        cleanPostal.replace(/\s+/g, "").toUpperCase()
+    ) {
+      return;
+    }
+    const query = [cleanPostal, deliveryForm.city, deliveryForm.state].filter(Boolean).join(", ");
+    const geo = await geocodeAddressQuery(query);
+    if (geo) {
+      setSelectedAddress({
+        address: geo.formattedAddress,
+        street: deliveryForm.street || geo.formattedAddress,
+        city: geo.city || deliveryForm.city,
+        state: geo.state || deliveryForm.state,
+        country: geo.country || "",
+        postalCode: geo.postalCode || cleanPostal.toUpperCase(),
+        lat: geo.lat,
+        lng: geo.lng,
+        latitude: geo.lat,
+        longitude: geo.lng,
+      });
+    }
+  };
+
   const validateCouponCode = async () => {
     if (!cart?.promo_code?.promo_code || !token) {
       return;
@@ -212,8 +249,18 @@ const Checkout = () => {
 
   const handleFetchCheckout = async () => {
     const couponseCodeId = cart?.promo_code?.promo_code_id;
-    const lat = checkout?.address?.latitude || city?.city?.latitude || 45.5017;
-    const lng = checkout?.address?.longitude || city?.city?.longitude || -73.5673;
+    const lat =
+      checkout?.address?.latitude ||
+      selectedAddress?.lat ||
+      selectedAddress?.latitude ||
+      city?.city?.latitude ||
+      45.5017;
+    const lng =
+      checkout?.address?.longitude ||
+      selectedAddress?.lng ||
+      selectedAddress?.longitude ||
+      city?.city?.longitude ||
+      -73.5673;
     try {
       if (!token || cart?.isGuest) {
         let activeGuestCart = cart?.guestCart;
@@ -1125,7 +1172,7 @@ const Checkout = () => {
                           {t("choose_delivery_method")}
                         </h2>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-4">
                         <div
                           className="flex flex-col"
                           onClick={() => handleOptionsClick("doorstep")}
@@ -1154,39 +1201,6 @@ const Checkout = () => {
                               </div>
                             </div>
                           </label>
-                        </div>
-                        <div
-                          className="flex flex-col"
-                          onClick={() => handleOptionsClick("selfpickup")}
-                        >
-                          <label className="flex items-center gap-3 p-4 border rounded-md cursor-pointer transition bodyBackgroundColor peer-disabled:disabledBackgroundColor">
-                            <input
-                              type="radio"
-                              name="delivery"
-                              value="selfpickup"
-                              disabled={cart?.self_pickup_mode == 0}
-                              checked={checkout?.orderType == "selfpickup"}
-                              className="primaryAccentColor scale-150"
-                              onChange={(e) => handleOrderType(e.target.value)}
-                            />
-
-                            <div className="flex items-center gap-3">
-                              <div className="p-3 rounded-md primaryFilledColor addToCartColor dark:text-black">
-                                <MdOutlineStorefront size={22} />
-                              </div>
-                              <div>
-                                <p className="font-bold">{t("store_pickup")}</p>
-                                <p className="text-sm text-gray-500">
-                                  {t("pick_up_from_store")}
-                                </p>
-                              </div>
-                            </div>
-                          </label>
-                          {cart?.self_pickup_mode == 0 && (
-                            <p className="text-xs text-red-600 px-2 my-1">
-                              {t("selfPickUpDisabledNote")}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -1454,6 +1468,7 @@ const Checkout = () => {
                                       name="postalCode"
                                       value={deliveryForm.postalCode}
                                       onChange={handleDeliveryFormChange}
+                                      onBlur={handlePostalCodeBlur}
                                       placeholder="e.g. H2X 1Y4"
                                       className={`w-full px-3 py-2 rounded-md border text-sm outline-none uppercase transition-all ${
                                         formErrors.postalCode

@@ -322,7 +322,6 @@ const ProductDetail = ({ slug: propSlug }) => {
       const normalizedItem = normalizeProductForCart(product, selectVariant);
       if (normalizedItem) {
         addToSoukdayCart(normalizedItem, quantity);
-        toast.success(t('product_added_successfully'));
         if (openCartDrawer) {
           openCartDrawer();
         }

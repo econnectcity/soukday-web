@@ -60,6 +60,12 @@ export default function ButcherSection({
    * Helper to format delivery line (e.g. Delivery by 12:00pm • 1.8 mi • $)
    */
   const getDeliveryByText = (butcher: StoreType) => {
+    if (butcher.fulfillmentType === 'all_canada') {
+      return isFr ? 'Expédition Canada (2-5 jours)' : 'All-Canada shipping (2-5 days)';
+    }
+    if (butcher.fulfillmentType === 'intl_shipping') {
+      return isFr ? 'Expédition internationale (3-7 jours)' : 'International shipping (3-7 days)';
+    }
     const val = typeof butcher.deliveryBy === 'string' && butcher.deliveryBy !== '[object Object]' 
       ? butcher.deliveryBy 
       : (typeof butcher.deliveryTime === 'string' ? butcher.deliveryTime : '12:00pm');
@@ -175,12 +181,20 @@ export default function ButcherSection({
             const deliveryText = getDeliveryByText(butcher);
             const pickupText = getPickupText(butcher);
             const categoriesText = getCategoriesText(butcher);
-            const distance = butcher.distanceKm && butcher.distanceKm < 500
-              ? `${butcher.distanceKm.toFixed(1)} km` 
-              : (isFr ? 'Livraison locale' : 'Local delivery');
-            const priceTier = typeof butcher.priceTier === 'string' && butcher.priceTier !== '[object Object]'
-              ? butcher.priceTier
-              : (butcher.minOrder > 30 ? '$$$' : butcher.minOrder > 20 ? '$$' : '$');
+            const distance = butcher.fulfillmentType === 'all_canada'
+              ? (isFr ? 'Expédition Canada' : 'Canada Shipping')
+              : butcher.fulfillmentType === 'intl_shipping'
+                ? (isFr ? 'Expédition USA / Intl' : 'US / Intl Shipping')
+                : butcher.distanceKm && butcher.distanceKm < 500
+                  ? `${butcher.distanceKm.toFixed(1)} km` 
+                  : (isFr ? 'Livraison locale' : 'Local delivery');
+            const priceTier = (hasSelectedAddress && butcher.estimatedDeliveryCharge !== undefined)
+              ? (butcher.estimatedDeliveryCharge === 0
+                  ? (isFr ? 'Livraison gratuite' : 'Free delivery')
+                  : (isFr ? `Livraison ${butcher.estimatedDeliveryCharge.toFixed(2)} $` : `Delivery $${butcher.estimatedDeliveryCharge.toFixed(2)}`))
+              : (typeof butcher.priceTier === 'string' && butcher.priceTier !== '[object Object]'
+                  ? butcher.priceTier
+                  : (butcher.minOrder > 30 ? '$$$' : butcher.minOrder > 20 ? '$$' : '$'));
             
             const highlightBadge = typeof butcher.highlightBadge === 'string' && butcher.highlightBadge !== '[object Object]'
               ? butcher.highlightBadge

@@ -61,7 +61,7 @@ export function normalizeProductForCart(product, selectedVariant = null) {
     product.image_url ||
     product.image ||
     (Array.isArray(product.images) && (product.images[0]?.image_url || product.images[0])) ||
-    '/images/placeholder.png';
+    '/images/favicon.png';
 
   // Store information
   const isSoukdayDirectCheck =
@@ -115,26 +115,24 @@ export function SoukdayCartProvider({ children }) {
 
   const [sessionAddress, setSessionAddress] = useState(null);
   const [accountAddress, setAccountAddress] = useState(null);
+  const wasAuthRef = React.useRef(false);
 
   // 1. Initial hydration: load session address only if visitor specifically set one during this session.
   // Guests start with NO address by default (empty) as requested.
   useEffect(() => {
     try {
-      const isAuth = Boolean(user?.jwtToken || user?.id);
-      if (!isAuth) {
-        localStorage.removeItem('soukday_address');
-      }
       const savedSession = sessionStorage.getItem('soukday_session_address');
       if (savedSession) {
         setSessionAddress(JSON.parse(savedSession));
       }
     } catch (e) {}
-  }, [user]);
+  }, []);
 
   // 2. When user logs in: fetch saved addresses from account, pick default, and sync
   useEffect(() => {
     const isAuth = Boolean(user?.jwtToken || user?.id);
     if (isAuth) {
+      wasAuthRef.current = true;
       api.getAddress()
         .then((response) => {
           if (response?.status == 1 && Array.isArray(response?.data) && response.data.length > 0) {
@@ -162,13 +160,16 @@ export function SoukdayCartProvider({ children }) {
           console.warn('Could not fetch user account addresses:', err);
         });
     } else {
-      // Logged out / guest
+      // Clear account address; only wipe session address on explicit logout transition
       setAccountAddress(null);
-      setSessionAddress(null);
-      try {
-        sessionStorage.removeItem('soukday_session_address');
-        localStorage.removeItem('soukday_address');
-      } catch (e) {}
+      if (wasAuthRef.current) {
+        wasAuthRef.current = false;
+        setSessionAddress(null);
+        try {
+          sessionStorage.removeItem('soukday_session_address');
+          localStorage.removeItem('soukday_address');
+        } catch (e) {}
+      }
     }
   }, [user?.jwtToken, user?.id, dispatch]);
 

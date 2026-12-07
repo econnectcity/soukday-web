@@ -109,8 +109,24 @@ export default function StoreDetail() {
   } = useCart();
   const dispatch = useDispatch();
   const languageState = useSelector((state) => state.Language);
+  const userToken = useSelector((state) => state.User?.jwtToken);
   const { currentCode, isFrench } = useTranslation();
   const cityState = useSelector((state) => state.City?.city);
+
+  const customerLat = selectedAddress?.lat
+    ? parseFloat(selectedAddress.lat)
+    : selectedAddress?.latitude
+      ? parseFloat(selectedAddress.latitude)
+      : cityState?.latitude
+        ? parseFloat(cityState.latitude)
+        : 45.5017;
+  const customerLng = selectedAddress?.lng
+    ? parseFloat(selectedAddress.lng)
+    : selectedAddress?.longitude
+      ? parseFloat(selectedAddress.longitude)
+      : cityState?.longitude
+        ? parseFloat(cityState.longitude)
+        : -73.5673;
 
   // Backend logo connection from Redux settings
   const settingState = useSelector((state) => state.Setting);
@@ -238,7 +254,8 @@ export default function StoreDetail() {
         );
 
         if (match && isMounted) {
-          setStore(match);
+          const { id: _mockId, ...mockWithoutId } = match;
+          setStore((prev) => prev?.id ? prev : mockWithoutId);
         }
 
         const liveSellers = await fetchLiveSellers(customerLat, customerLng, {
@@ -263,26 +280,28 @@ export default function StoreDetail() {
           }
         }
 
-        try {
-          const singleRes = await api.getSeller({ slug: currentSlug });
-          if (singleRes?.status === 1 && singleRes.data && isMounted) {
-            const data = singleRes.data;
-            setStore((prev) => ({
-              ...(prev || {}),
-              id: data.id || prev?.id,
-              name: data.translations?.store_name || data.store_name || data.name || prev?.name,
-              slug: data.slug || prev?.slug || currentSlug,
-              address: data.street || data.formatted_address || prev?.address || 'Montréal, QC',
-              city: data.city_name || prev?.city || 'Montréal',
-              rating: 4.9,
-              reviewsCount: prev?.reviewsCount || 140,
-              logo: data.logo_url || prev?.logo,
-              latitude: data.latitude ? parseFloat(data.latitude) : prev?.latitude,
-              longitude: data.longitude ? parseFloat(data.longitude) : prev?.longitude,
-              description: data.translations?.store_description || data.store_description || prev?.description,
-            }));
-          }
-        } catch (e) { }
+        if (userToken) {
+          try {
+            const singleRes = await api.getSeller({ slug: currentSlug });
+            if (singleRes?.status === 1 && singleRes.data && isMounted) {
+              const data = singleRes.data;
+              setStore((prev) => ({
+                ...(prev || {}),
+                id: data.id || prev?.id,
+                name: data.translations?.store_name || data.store_name || data.name || prev?.name,
+                slug: data.slug || prev?.slug || currentSlug,
+                address: data.street || data.formatted_address || prev?.address || 'Montréal, QC',
+                city: data.city_name || prev?.city || 'Montréal',
+                rating: 4.9,
+                reviewsCount: prev?.reviewsCount || 140,
+                logo: data.logo_url || prev?.logo,
+                latitude: data.latitude ? parseFloat(data.latitude) : prev?.latitude,
+                longitude: data.longitude ? parseFloat(data.longitude) : prev?.longitude,
+                description: data.translations?.store_description || data.store_description || prev?.description,
+              }));
+            }
+          } catch (e) { }
+        }
       } catch (err) {
         console.warn('Store load error:', err);
       } finally {
@@ -294,7 +313,7 @@ export default function StoreDetail() {
     return () => {
       isMounted = false;
     };
-  }, [currentSlug]);
+  }, [currentSlug, customerLat, customerLng, selectedAddress?.state, selectedAddress?.country, selectedAddress?.city, userToken]);
 
   // Load products strictly for this store directly from backend admin (100% real)
   useEffect(() => {
@@ -327,11 +346,19 @@ export default function StoreDetail() {
         }
 
         const res = await api.getProductByFilter({
-          latitude: 45.5017,
-          longitude: -73.5673,
+          latitude: customerLat,
+          longitude: customerLng,
           filters: {
             seller_id: storeId,
             limit: 200,
+            ...(selectedAddress
+              ? {
+                  filter_deliverable: 1,
+                  state: selectedAddress.state || undefined,
+                  country: selectedAddress.country || undefined,
+                  city: selectedAddress.city || undefined,
+                }
+              : {}),
           },
         });
 
@@ -358,7 +385,7 @@ export default function StoreDetail() {
             item.image_url ||
             variant.product?.image_url ||
             item.image ||
-            '/images/default-product.png';
+            '/images/favicon.png';
 
           const unit =
             variant.stock_unit_name ||
@@ -403,7 +430,7 @@ export default function StoreDetail() {
     return () => {
       isMounted = false;
     };
-  }, [store?.id, currentSlug, isFrench]);
+  }, [store?.id, currentSlug, isFrench, customerLat, customerLng, selectedAddress?.state, selectedAddress?.country, selectedAddress?.city]);
 
   // Group products by distinct Aisles (Categories) — guaranteed unique from backend
   const aisles = useMemo(() => {
@@ -457,22 +484,6 @@ export default function StoreDetail() {
     return products.filter((p) => cartProductIds.has(p.id));
   }, [activeTab, cart, products]);
 
-  // ─── 5. Delivery Time & Address Calculation (Accurate to Customer & Store) ─
-  const customerLat = selectedAddress?.lat
-    ? parseFloat(selectedAddress.lat)
-    : selectedAddress?.latitude
-      ? parseFloat(selectedAddress.latitude)
-      : cityState?.latitude
-        ? parseFloat(cityState.latitude)
-        : 45.5017;
-  const customerLng = selectedAddress?.lng
-    ? parseFloat(selectedAddress.lng)
-    : selectedAddress?.longitude
-      ? parseFloat(selectedAddress.longitude)
-      : cityState?.longitude
-        ? parseFloat(cityState.longitude)
-        : -73.5673;
-
   const storeLat = store?.latitude || 45.5200;
   const storeLng = store?.longitude || -73.5800;
 
@@ -492,10 +503,16 @@ export default function StoreDetail() {
     return isNaN(dist) || dist < 0.5 ? (store?.distanceKm || 2.4) : Math.round(dist * 10) / 10;
   }, [customerLat, customerLng, storeLat, storeLng, store?.distanceKm]);
 
-  // Delivery Window based on current clock and distance
+  // Delivery Window based on current clock, fulfillment type, and distance
   const deliveryWindowText = useMemo(() => {
     if (!selectedAddress) {
       return isFrench ? 'Livraison locale & Expédition' : 'Local Delivery & Shipping';
+    }
+    if (store?.fulfillmentType === 'all_canada') {
+      return isFrench ? 'Expédition Canada (2-5 jours)' : 'All-Canada shipping (2-5 days)';
+    }
+    if (store?.fulfillmentType === 'intl_shipping') {
+      return isFrench ? 'Expédition internationale (3-7 jours)' : 'International shipping (3-7 days)';
     }
     const now = new Date();
     const travelMin = Math.max(25, Math.round(20 + calculatedDistanceKm * 2.5));
@@ -510,7 +527,7 @@ export default function StoreDetail() {
     const endStr = `${endTime.getHours()} h ${pad(endTime.getMinutes())}`;
 
     return isFrench ? `Livraison d’ici ${startStr} - ${endStr}` : `Delivery by ${startStr} - ${endStr}`;
-  }, [calculatedDistanceKm, isFrench, selectedAddress]);
+  }, [calculatedDistanceKm, isFrench, selectedAddress, store?.fulfillmentType]);
 
   const activeAddressDisplay = useMemo(() => {
     if (selectedAddress?.street) {
@@ -544,7 +561,7 @@ export default function StoreDetail() {
   const storeLogo =
     store?.logo ||
     store?.image ||
-    (isButcher ? '/images/butchers/boucherie-zakiya.svg' : '/images/default-store.png');
+    (isButcher ? '/images/butchers/boucherie-zakiya.svg' : '/images/favicon.png');
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col">
@@ -579,6 +596,7 @@ export default function StoreDetail() {
                 alt="Soukday"
                 className="h-8 sm:h-9 w-auto max-w-[170px] sm:max-w-[190px] object-contain hover:opacity-95 transition-opacity"
                 onError={(e) => {
+                  e.currentTarget.onerror = null;
                   e.currentTarget.src = '/images/logo.png';
                 }}
               />
@@ -730,6 +748,7 @@ export default function StoreDetail() {
                 alt="Soukday"
                 className="h-7 w-auto object-contain"
                 onError={(e) => {
+                  e.currentTarget.onerror = null;
                   e.currentTarget.src = '/images/logo.png';
                 }}
               />
@@ -861,7 +880,8 @@ export default function StoreDetail() {
                   alt={storeName}
                   className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => {
-                    e.currentTarget.src = isButcher ? '/images/butchers/boucherie-zakiya.svg' : '/images/default-store.png';
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = isButcher ? '/images/butchers/boucherie-zakiya.svg' : '/images/favicon.png';
                   }}
                 />
               </div>
@@ -1325,11 +1345,12 @@ export default function StoreDetail() {
             className="w-full h-full flex items-center justify-center cursor-pointer"
           >
             <img
-              src={product.image || '/images/default-product.png'}
+              src={product.image || '/images/favicon.png'}
               alt={product.name}
               className="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform duration-300"
               onError={(e) => {
-                e.currentTarget.src = '/images/default-product.png';
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/images/favicon.png';
               }}
             />
           </Link>

@@ -165,8 +165,12 @@ export default function CartDrawer() {
                         return (
                           <div key={itemKey} className="flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-stone-100">
                             <img
-                              src={p.image || '/images/placeholder.png'}
+                              src={p.image || '/images/favicon.png'}
                               alt={p.name}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = '/images/favicon.png';
+                              }}
                               className="w-12 h-12 rounded-lg object-cover bg-stone-100 shrink-0"
                             />
                             <div className="flex-1 min-w-0">

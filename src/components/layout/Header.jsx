@@ -483,11 +483,12 @@ export default function Header() {
                           >
                             <div className="w-10 h-10 rounded-lg bg-stone-100 overflow-hidden shrink-0 border border-stone-200/60 flex items-center justify-center">
                               <img
-                                src={prod.image_url || prod.image || '/images/placeholder.png'}
+                                src={prod.image_url || prod.image || '/images/favicon.png'}
                                 alt={prod.name || 'Produit'}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                 onError={(e) => {
-                                  e.currentTarget.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=150&q=80';
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = '/images/favicon.png';
                                 }}
                               />
                             </div>
