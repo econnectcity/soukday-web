@@ -12,7 +12,7 @@ const SellerListing = () => {
     const router = useRouter()
     const dispatch = useDispatch()
     const city = useSelector(state => state.City.city);
-    const { selectedAddress, openAddressModal } = useCart();
+    const { selectedAddress, setIsAddressModalOpen } = useCart();
 
     // A user module switch invalidates this module's sellers → go home.
     useRedirectHomeOnModuleChange();
@@ -75,7 +75,7 @@ const SellerListing = () => {
                         </p>
                         <button
                             type='button'
-                            onClick={openAddressModal}
+                            onClick={() => setIsAddressModalOpen(true)}
                             className='inline-flex items-center justify-center rounded-full bg-[#F68B62] hover:bg-[#e07750] px-5 py-2.5 text-sm font-semibold text-white transition-colors'
                         >
                             Changer d’adresse de livraison
