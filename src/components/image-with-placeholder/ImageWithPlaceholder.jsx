@@ -19,24 +19,30 @@ const ImageWithPlaceholder = ({
   const [isLoading, setIsLoading] = useState(!src);
   const [isError, setIsError] = useState(false);
 
+  useEffect(() => {
+    setIsError(false);
+    setIsLoading(!src);
+  }, [src]);
+
+  const fallbackSrc =
+    setting?.setting?.web_settings?.placeholder_image || ImagePlaceholder;
+  const usingFallback = !src || isLoading || isError;
+
   // NOTE:Change from nextjs Image to regular img to get rid of placeholder image error
   return (
     <Image
-      src={
-        !src || isLoading || isError
-          ? setting?.setting?.web_settings?.placeholder_image
-            ? setting?.setting?.web_settings?.placeholder_image
-            : ImagePlaceholder
-          : src
-      }
+      src={usingFallback ? fallbackSrc : src}
       alt={alt}
       {...(width && height
         ? { width, height }
-        : {fill: true, sizes: sizes || "100vw" })}
+        : { fill: true, sizes: sizes || "100vw" })}
       quality={quality}
       priority={priority}
-      className={className}
-      
+      className={
+        usingFallback
+          ? `${className || ""} !object-contain p-1.5`.trim()
+          : className
+      }
       onClick={handleOnClick}
       onLoad={() => {
         setIsLoading(false);

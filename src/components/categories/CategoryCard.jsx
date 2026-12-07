@@ -5,11 +5,37 @@ import { getTranslatedCategoryName } from "@/utils/categoryTranslation";
 
 const PASTEL_COLORS = ['#EFE9F8', '#FEEAE1', '#EBF1E9', '#FEEBF0', '#E8F0F8', '#FEF5E7', '#F3E8FF', '#E6F4EA'];
 
+const CATEGORY_IMAGE_BY_SLUG = {
+  'boulangerie-et-patisserie': '/images/categories/bakery.png',
+  'pains-et-viennoiseries': '/images/categories/bakery.png',
+  'epicerie-maghrebine': '/images/categories/grocery.png',
+  'epices-et-herbes': '/images/categories/spices.png',
+  'fruits-et-legumes': '/images/categories/produce.png',
+  'legumes': '/images/categories/produce.png',
+  'fruits': '/images/categories/produce.png',
+  'noix-et-fruits-secs': '/images/categories/nuts-dates.png',
+  'plats-cuisines': '/images/categories/prepared-dishes.png',
+  'poissons-et-fruits-de-mer': '/images/categories/seafood.png',
+  'viandes-et-volailles': '/images/categories/halal-meats.png',
+  'agneau-et-autres': '/images/categories/halal-meats.png',
+  'boeuf-et-veau': '/images/categories/halal-meats.png',
+  'charcuterie': '/images/categories/halal-meats.png',
+  'poulet-et-dinde': '/images/categories/halal-meats.png',
+};
+
+const getCategoryImageSrc = (category) => {
+  const uploaded = category?.image_url || category?.web_image || category?.image;
+  if (uploaded) return uploaded;
+  const slug = String(category?.slug || '').toLowerCase().trim();
+  return CATEGORY_IMAGE_BY_SLUG[slug] || '';
+};
+
 const CategoryCard = ({ category, bgColor }) => {
   const { isFrench } = useTranslation();
   const catId = category?.id || 0;
   const pastelBg = bgColor || PASTEL_COLORS[catId % PASTEL_COLORS.length];
   const displayName = getTranslatedCategoryName(category, isFrench);
+  const categoryImageSrc = getCategoryImageSrc(category);
 
   return (
     <div className="flex flex-col items-center cursor-pointer w-full max-w-[130px] md:max-w-[150px] group">
@@ -30,7 +56,7 @@ const CategoryCard = ({ category, bgColor }) => {
         {/* Product / Category Image */}
         <div className="relative z-10 w-full h-full flex items-center justify-center p-1">
           <ImageWithPlaceholder
-            src={category.image_url || category.image}
+            src={categoryImageSrc}
             width={300}
             height={300}
             alt={displayName || "Category Image"}
