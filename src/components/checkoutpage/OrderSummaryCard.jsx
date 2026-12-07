@@ -12,6 +12,7 @@ const OrderSummaryCard = ({
   checkoutData,
   handlePlaceOrder,
   checkOutError,
+  checkOutErrorMsg,
   checkoutLoading,
   handleSummaryAction,
 }) => {
@@ -182,11 +183,27 @@ const OrderSummaryCard = ({
           </span>
         )}
       </div>
+      {checkOutError ? (
+        <div
+          id="checkout-delivery-error-banner"
+          className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700 leading-relaxed"
+          role="alert"
+        >
+          <p className="font-semibold mb-1">
+            {t("delivery_unavailable_title") || "Livraison indisponible à cette adresse"}
+          </p>
+          <p>
+            {checkOutErrorMsg ||
+              t("sorry_we_are_not_delivering_on_selected_address") ||
+              "Un ou plusieurs articles de votre panier ne peuvent pas être livrés à cette adresse."}
+          </p>
+        </div>
+      ) : null}
       <button
         type="button"
         id="order-summary-action-btn"
         className="w-full primaryBackColor text-white font-semibold py-3 rounded-md shadow disabled:iconBackgroundColor disabled:cursor-not-allowed disabled:fontColor flex items-center justify-center gap-2 transition-all hover:opacity-95"
-        disabled={checkoutLoading}
+        disabled={checkoutLoading || Boolean(checkOutError)}
         onClick={handleSummaryAction || handlePlaceOrder}
       >
         {checkoutLoading ? (

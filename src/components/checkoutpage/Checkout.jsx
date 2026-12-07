@@ -206,9 +206,15 @@ const Checkout = () => {
     ) {
       return;
     }
-    const query = [cleanPostal, deliveryForm.city, deliveryForm.state].filter(Boolean).join(", ");
+    const query = cleanPostal;
     const geo = await geocodeAddressQuery(query);
     if (geo) {
+      setDeliveryForm((prev) => ({
+        ...prev,
+        city: geo.city || prev.city,
+        state: geo.state || prev.state,
+        postalCode: geo.postalCode || cleanPostal.toUpperCase(),
+      }));
       setSelectedAddress({
         address: geo.formattedAddress,
         street: deliveryForm.street || geo.formattedAddress,
@@ -840,6 +846,14 @@ const Checkout = () => {
   };
 
   const handlePlaceOrder = async () => {
+    if (checkOutError) {
+      toast.error(
+        checkOutErrorMsg ||
+          t("sorry_we_are_not_delivering_on_selected_address") ||
+          "Certains articles ne peuvent pas être livrés à cette adresse.",
+      );
+      return;
+    }
     const deliveryDateStr =
       checkout?.orderType === "selfpickup"
         ? "Self Pickup"
@@ -891,6 +905,8 @@ const Checkout = () => {
             city: deliveryForm.city.trim() || "Montréal",
             state: deliveryForm.state.trim() || "QC",
             pincode: deliveryForm.postalCode.trim() || "H2X 1Y4",
+            latitude: selectedAddress?.lat || city?.city?.latitude || 45.5017,
+            longitude: selectedAddress?.lng || city?.city?.longitude || -73.5673,
             order_type: "doorstep",
           };
           dispatch(setAddress({ data: syntheticAddress }));
@@ -1866,6 +1882,7 @@ const Checkout = () => {
                     checkoutData={checkoutData}
                     handlePlaceOrder={handlePlaceOrder}
                     checkOutError={checkOutError}
+                    checkOutErrorMsg={checkOutErrorMsg}
                     checkoutLoading={checkoutLoading}
                     handleSummaryAction={handlePlaceOrder}
                   />
