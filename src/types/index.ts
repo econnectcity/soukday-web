@@ -26,6 +26,12 @@ export interface Store {
   categories?: string[];
   highlightBadge?: string;
   badges?: string[];
+  isDeliverable?: boolean;
+  fulfillmentType?: string;
+  estimatedDeliveryCharge?: number;
+  notDeliverableReason?: string | null;
+  maxRadiusKm?: number;
+  localDeliveryTiers?: Array<{ max_km: number; charge: number }>;
 }
 
 export interface Category {
@@ -70,6 +76,9 @@ export interface Product {
   orderCounter?: number;
   rowOrder?: number;
   isTopSeller?: boolean;
+  isDeliverable?: boolean;
+  fulfillmentType?: string;
+  notDeliverableReason?: string | null;
 }
 
 export interface CartItem {
@@ -81,6 +90,9 @@ export interface UserAddress {
   address: string;
   city: string;
   postalCode: string;
+  state?: string;
+  country?: string;
+  city_id?: number;
   lat?: number;
   lng?: number;
 }

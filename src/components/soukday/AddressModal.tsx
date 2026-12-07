@@ -5,12 +5,15 @@ import { useCart } from '@/context/SoukdayCartContext';
 import { useDispatch } from 'react-redux';
 import { setCity } from '@/redux/slices/citySlice';
 import { POPULAR_LOCATIONS } from '@/data/mockData';
+import { geocodeAddressQuery } from '@/services/soukdayApi';
 import { X, MapPin, Check, ArrowRight } from 'lucide-react';
 
 export default function AddressModal() {
   const dispatch = useDispatch();
   const { isAddressModalOpen, setIsAddressModalOpen, selectedAddress, setSelectedAddress } = useCart();
   const [postalInput, setPostalInput] = useState(selectedAddress?.postalCode || '');
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState(false);
 
   React.useEffect(() => {
     setPostalInput(selectedAddress?.postalCode || '');
@@ -39,10 +42,12 @@ export default function AddressModal() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAddressModalOpen, setIsAddressModalOpen]);
 
-  const handleCustomPostal = (e: React.FormEvent) => {
+  const handleCustomPostal = async (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = postalInput.trim().toUpperCase();
+    const raw = postalInput.trim();
+    const clean = raw.toUpperCase();
     if (!clean) return;
+    setAddressError(null);
 
     const matched = POPULAR_LOCATIONS.find(
       (loc) => loc.postalCode.replace(/\s+/g, '') === clean.replace(/\s+/g, '') ||
@@ -53,27 +58,47 @@ export default function AddressModal() {
       setSelectedAddress({
         address: `${matched.city}, QC`,
         city: matched.city,
+        state: 'QC',
+        country: 'CA',
         postalCode: matched.postalCode,
         lat: (matched as any).lat || 45.5017,
         lng: (matched as any).lng || -73.5673,
       });
-    } else {
-      setSelectedAddress({
-        address: `${clean}, QC`,
-        city: 'Montréal & Environs',
-        postalCode: clean,
-        lat: 45.5017,
-        lng: -73.5673,
-      });
+      setIsAddressModalOpen(false);
+      return;
     }
+
+    setIsGeocoding(true);
+    const geo = await geocodeAddressQuery(raw);
+    setIsGeocoding(false);
+
+    if (!geo) {
+      setAddressError('Adresse ou code postal introuvable. Veuillez vérifier.');
+      return;
+    }
+
+    setSelectedAddress({
+      address: geo.formattedAddress,
+      city: geo.city || raw,
+      state: geo.state || '',
+      country: geo.country || '',
+      postalCode: geo.postalCode || clean,
+      lat: geo.lat,
+      lng: geo.lng,
+      latitude: geo.lat,
+      longitude: geo.lng,
+    });
 
     setIsAddressModalOpen(false);
   };
 
   const handleSelectLocation = (loc: typeof POPULAR_LOCATIONS[0]) => {
+    setAddressError(null);
     setSelectedAddress({
       address: `${loc.city}, QC`,
       city: loc.city,
+      state: 'QC',
+      country: 'CA',
       postalCode: loc.postalCode,
       lat: (loc as any).lat || 45.5017,
       lng: (loc as any).lng || -73.5673,
@@ -153,12 +178,16 @@ export default function AddressModal() {
               />
               <button
                 type="submit"
-                className="px-4 py-2.5 bg-[#F68B62] hover:bg-[#e07750] text-white font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer"
+                disabled={isGeocoding}
+                className="px-4 py-2.5 bg-[#F68B62] hover:bg-[#e07750] disabled:opacity-60 text-white font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer"
               >
-                <span>Valider</span>
+                <span>{isGeocoding ? '...' : 'Valider'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
+            {addressError && (
+              <p className="text-xs font-semibold text-red-600">{addressError}</p>
+            )}
           </form>
 
           {/* Preset Quebec Locations */}

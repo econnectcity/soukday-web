@@ -370,9 +370,12 @@ export function SoukdayCartProvider({ children }) {
     if (addr) {
       const formatted = {
         id: addr.id || null,
-        address: addr.address || addr.street || `${addr.city || ''}, QC`,
+        address: addr.address || addr.street || `${addr.city || ''}${addr.state ? `, ${addr.state}` : ''}`,
         street: addr.street || addr.address || '',
         city: addr.city || '',
+        state: addr.state || '',
+        country: addr.country || '',
+        city_id: addr.city_id || null,
         postalCode: addr.postalCode || addr.pincode || '',
         latitude: addr.latitude || addr.lat || null,
         longitude: addr.longitude || addr.lng || null,

@@ -453,6 +453,9 @@ export const getCart = async ({
   promocode_id = 0,
   order_type = "doorstep",
   is_free_delivery = 0,
+  state = "",
+  country = "",
+  city = "",
 }) => {
   const params = {
     latitude: latitude,
@@ -461,6 +464,9 @@ export const getCart = async ({
     is_self_pickup: order_type == "doorstep" ? 0 : 1,
     is_free_delivery,
   };
+  if (state) params.state = state;
+  if (country) params.country = country;
+  if (city) params.city = city;
   if (promocode_id !== 0) {
     params.promocode_id = promocode_id;
   }
@@ -527,6 +533,9 @@ export const getGuestCart = async ({
   longitude,
   variant_ids,
   quantities,
+  state = "",
+  country = "",
+  city = "",
 }) => {
   const params = {
     latitude: latitude,
@@ -534,6 +543,9 @@ export const getGuestCart = async ({
     variant_ids: variant_ids,
     quantities: quantities,
   };
+  if (state) params.state = state;
+  if (country) params.country = country;
+  if (city) params.city = city;
   const response = await api.get(
     `${apiEndPoints.getCart}/${apiEndPoints.getGuestCart}`,
     { params, headers: moduleHeader() }
@@ -718,6 +730,9 @@ export const placeOrder = async ({
   city,
   pincode,
   state,
+  country,
+  latitude,
+  longitude,
   landmark,
 }) => {
   let finalPaymentMethod = paymentMethod;
@@ -742,6 +757,9 @@ export const placeOrder = async ({
   if (city) formData.append("city", city);
   if (pincode) formData.append("pincode", pincode);
   if (state) formData.append("state", state);
+  if (country) formData.append("country", country);
+  if (latitude !== undefined && latitude !== null) formData.append("latitude", latitude);
+  if (longitude !== undefined && longitude !== null) formData.append("longitude", longitude);
   if (landmark) formData.append("landmark", landmark);
   if (walletUsed) {
     formData.append("wallet_used", 1);

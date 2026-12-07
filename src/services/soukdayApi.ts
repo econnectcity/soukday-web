@@ -277,9 +277,83 @@ export async function fetchLiveCategories(lang: string = 'fr'): Promise<Category
   }));
 }
 
-export async function fetchLiveSellers(lat: number = 45.5017, lng: number = -73.5673): Promise<Store[]> {
+export interface GeocodedLocationResult {
+  lat: number;
+  lng: number;
+  formattedAddress: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+}
+
+export async function geocodeAddressQuery(addressQuery: string): Promise<GeocodedLocationResult | null> {
+  const clean = addressQuery.trim();
+  if (!clean) return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/customer/sellers?latitude=${lat}&longitude=${lng}`, {
+    const res = await fetch(
+      `${API_BASE_URL}/customer/google_maps_geocoding?address=${encodeURIComponent(clean)}&source=web`,
+      {
+        headers: {
+          'Accept': 'application/json',
+          'x-access-key': ACCESS_KEY,
+        },
+      }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const first = json?.data?.results?.[0];
+    const lat = Number(first?.geometry?.location?.lat);
+    const lng = Number(first?.geometry?.location?.lng);
+    if (!first || Number.isNaN(lat) || Number.isNaN(lng)) {
+      return null;
+    }
+
+    const comps: any[] = Array.isArray(first.address_components) ? first.address_components : [];
+    const pick = (type: string, preferShort = false) => {
+      const hit = comps.find((c) => Array.isArray(c.types) && c.types.includes(type));
+      if (!hit) return '';
+      return preferShort ? (hit.short_name || hit.long_name || '') : (hit.long_name || hit.short_name || '');
+    };
+
+    return {
+      lat,
+      lng,
+      formattedAddress: first.formatted_address || clean,
+      city: pick('locality') || pick('sublocality') || pick('administrative_area_level_2') || '',
+      state: pick('administrative_area_level_1', true) || '',
+      country: pick('country', true) || '',
+      postalCode: pick('postal_code') || '',
+    };
+  } catch (err) {
+    console.warn('Geocode lookup failed:', err);
+    return null;
+  }
+}
+
+export interface LiveLocationOptions {
+  filterDeliverable?: boolean;
+  state?: string;
+  country?: string;
+  city?: string;
+}
+
+export async function fetchLiveSellers(
+  lat: number = 45.5017,
+  lng: number = -73.5673,
+  options?: LiveLocationOptions
+): Promise<Store[]> {
+  try {
+    const params = new URLSearchParams({
+      latitude: String(lat),
+      longitude: String(lng),
+    });
+    if (options?.filterDeliverable) params.set('filter_deliverable', '1');
+    if (options?.state) params.set('state', options.state);
+    if (options?.country) params.set('country', options.country);
+    if (options?.city) params.set('city', options.city);
+
+    const res = await fetch(`${API_BASE_URL}/customer/sellers?${params.toString()}`, {
       headers: {
         'Accept': 'application/json',
         'x-access-key': ACCESS_KEY,
@@ -347,17 +421,38 @@ export async function fetchLiveSellers(lat: number = 45.5017, lng: number = -73.
           isHalalCertified: isButcher,
           isOpenNow: true,
           hours: '09h00 - 21h00',
+          isDeliverable: item.is_deliverable !== undefined ? Boolean(Number(item.is_deliverable)) : true,
+          fulfillmentType: item.fulfillment_type || 'local',
+          estimatedDeliveryCharge: item.estimated_delivery_charge !== undefined && item.estimated_delivery_charge !== null
+            ? Number(item.estimated_delivery_charge)
+            : undefined,
+          notDeliverableReason: item.not_deliverable_reason || null,
+          maxRadiusKm: item.max_radius_km !== undefined ? Number(item.max_radius_km) : undefined,
+          localDeliveryTiers: Array.isArray(item.local_delivery_tiers) ? item.local_delivery_tiers : undefined,
         };
       });
+    }
+    if (options?.filterDeliverable) {
+      return [];
     }
   } catch (err) {
     console.warn('Live sellers fetch failed:', err);
   }
-  return STORES;
+  return options?.filterDeliverable ? [] : STORES;
 }
 
-export async function fetchLiveProducts(lat: number = 45.5017, lng: number = -73.5673): Promise<Product[]> {
+export async function fetchLiveProducts(
+  lat: number = 45.5017,
+  lng: number = -73.5673,
+  options?: LiveLocationOptions
+): Promise<Product[]> {
   try {
+    const payload: Record<string, any> = { latitude: lat, longitude: lng, limit: 100 };
+    if (options?.filterDeliverable) payload.filter_deliverable = 1;
+    if (options?.state) payload.state = options.state;
+    if (options?.country) payload.country = options.country;
+    if (options?.city) payload.city = options.city;
+
     const res = await fetch(`${API_BASE_URL}/customer/products`, {
       method: 'POST',
       headers: {
@@ -365,7 +460,7 @@ export async function fetchLiveProducts(lat: number = 45.5017, lng: number = -73
         'Accept': 'application/json',
         'x-access-key': ACCESS_KEY,
       },
-      body: JSON.stringify({ latitude: lat, longitude: lng, limit: 100 }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error('Failed to fetch products');
     const json = await res.json();
@@ -399,6 +494,9 @@ export async function fetchLiveProducts(lat: number = 45.5017, lng: number = -73
           isHalal: true,
           canShipNationwide: isSoukday,
           inStock: true,
+          isDeliverable: item.is_deliverable !== undefined ? Boolean(item.is_deliverable) : true,
+          fulfillmentType: item.fulfillment_type || 'local',
+          notDeliverableReason: item.not_deliverable_reason || null,
         };
       });
     }

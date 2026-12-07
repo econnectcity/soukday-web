@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useState } from "react";
 import BreadCrumb from "../breadcrumb/BreadCrumb";
 import Stepper from "./Stepper";
@@ -53,6 +53,7 @@ import { toast } from "react-toastify";
 import { useLocalizedRouter } from "@/utils/localizedNav";
 import { setCurrentUser } from "@/redux/slices/userSlice";
 import { useCart } from "@/context/SoukdayCartContext";
+import { geocodeAddressQuery } from "@/services/soukdayApi";
 
 // Remove: import StripeModal from "./StripeModal";
 
@@ -68,7 +69,7 @@ import { IoLocationOutline, IoArrowBack, IoArrowForward } from "react-icons/io5"
 const Checkout = () => {
   const router = useLocalizedRouter();
   const dispatch = useDispatch();
-  const { clearCart } = useCart();
+  const { clearCart, selectedAddress } = useCart();
 
   const city = useSelector((state) => state.City.city);
   const cart = useSelector((state) => state.Cart);
@@ -248,17 +249,29 @@ const Checkout = () => {
             longitude: lng,
             variant_ids: activeGuestCart.map(i => i.product_variant_id || i.variant_id || i.id).join(","),
             quantities: activeGuestCart.map(i => i.quantity || i.qty || 1).join(","),
+            state: checkout?.address?.state || selectedAddress?.state || "",
+            country: checkout?.address?.country || selectedAddress?.country || "",
+            city: checkout?.address?.city || selectedAddress?.city || "",
           });
           if (response?.status == 1) {
             const subTotal = Number(response?.data?.sub_total || 0);
-            const deliveryCharge = Number(response?.data?.delivery_charge || 0);
+            const rawDeliveryObj = response?.data?.delivery_charge;
+            const deliveryCharge = Number(
+              (typeof rawDeliveryObj === "object" && rawDeliveryObj !== null
+                ? rawDeliveryObj.total_delivery_charge
+                : rawDeliveryObj) || 0
+            );
             const effectiveDelivery = checkout?.orderType === "doorstep" ? deliveryCharge : 0;
+            const hasUndeliverable = Boolean(rawDeliveryObj?.has_undeliverable_items) ||
+              (Array.isArray(response?.data?.cart) && response.data.cart.some(i => Number(i.is_deliverable) === 0));
             const guestCheckoutData = {
               cart: response?.data?.cart || [],
               sub_total: subTotal,
               total_amount: subTotal + effectiveDelivery,
               delivery_charge: {
-                total_delivery_charge: effectiveDelivery
+                ...(typeof rawDeliveryObj === "object" && rawDeliveryObj !== null ? rawDeliveryObj : {}),
+                total_delivery_charge: effectiveDelivery,
+                sellers_info: rawDeliveryObj?.sellers_info || [],
               },
               seller_self_pickup: response?.data?.seller_self_pickup || null,
               product_variant_id: activeGuestCart.map(i => i.product_variant_id || i.variant_id || i.id),
@@ -273,7 +286,17 @@ const Checkout = () => {
             dispatch(setCartCheckout({ data: guestCheckoutData }));
             dispatch(setCheckoutTotal({ data: guestCheckoutData.total_amount }));
             setCheckoutData(guestCheckoutData);
-            setCheckOutError(false);
+            if (hasUndeliverable) {
+              const firstUndeliv = response.data.cart.find(i => Number(i.is_deliverable) === 0);
+              setCheckOutError(true);
+              setCheckOutErrorMsg(firstUndeliv?.not_deliverable_reason || t("sorry_we_are_not_delivering_on_selected_address") || "Not deliverable to selected address");
+            } else {
+              setCheckOutError(false);
+            }
+            return;
+          } else {
+            setCheckOutError(true);
+            setCheckOutErrorMsg(response?.message || t("sorry_we_are_not_delivering_on_selected_address"));
             return;
           }
         }
@@ -287,6 +310,9 @@ const Checkout = () => {
         promocode_id: couponseCodeId,
         order_type: checkout?.orderType,
         is_free_delivery: checkout?.timeSlot?.is_free_delivery,
+        state: checkout?.address?.state || selectedAddress?.state || "",
+        country: checkout?.address?.country || selectedAddress?.country || "",
+        city: checkout?.address?.city || selectedAddress?.city || "",
       });
       if (response?.status == 1) {
         if (response?.data?.doorstep_delivery_mode !== undefined) {
@@ -490,11 +516,7 @@ const Checkout = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSaveInlineAddressAndContinue = () => {
-    if (checkOutError) {
-      toast.error(checkOutErrorMsg);
-      return;
-    }
+  const handleSaveInlineAddressAndContinue = async () => {
     if (!validateDeliveryForm()) {
       toast.error(t("please_fill_all_required_fields") || "Please fill in all required fields");
       return;
@@ -504,20 +526,28 @@ const Checkout = () => {
       ? `${deliveryForm.apartment.trim()}, ${fullStreet}`
       : fullStreet;
 
+    const queryParts = [fullStreet, deliveryForm.city.trim(), deliveryForm.state.trim(), deliveryForm.postalCode.trim()].filter(Boolean).join(", ");
+    const geo = await geocodeAddressQuery(queryParts);
+
+    if (!geo) {
+      toast.error(t("address_not_found_geocode") || "Could not locate this street address / postal code. Please check spelling.");
+      return;
+    }
+
     const customAddress = {
       id: 0,
       name: deliveryForm.name.trim(),
       mobile: deliveryForm.phone.trim(),
       email: deliveryForm.email.trim(),
-      address: fullAddress,
+      address: geo.formattedAddress || fullAddress,
       street: fullStreet,
       landmark: deliveryForm.apartment.trim(),
-      city: deliveryForm.city.trim(),
-      state: deliveryForm.state.trim() || "QC",
-      pincode: deliveryForm.postalCode.trim(),
-      country: "Canada",
-      latitude: city?.city?.latitude || 45.5017,
-      longitude: city?.city?.longitude || -73.5673,
+      city: deliveryForm.city.trim() || geo.city,
+      state: deliveryForm.state.trim() || geo.state || "QC",
+      pincode: deliveryForm.postalCode.trim() || geo.postalCode,
+      country: geo.country || "CA",
+      latitude: geo.lat,
+      longitude: geo.lng,
       is_default: 1,
     };
 
@@ -925,6 +955,9 @@ const Checkout = () => {
         city: checkout?.address?.city || deliveryForm.city || "Montréal",
         pincode: checkout?.address?.pincode || deliveryForm.postalCode || "H2X 1Y4",
         state: checkout?.address?.state || deliveryForm.state || "QC",
+        country: checkout?.address?.country || selectedAddress?.country || "",
+        latitude: checkout?.address?.latitude || selectedAddress?.lat || city?.city?.latitude || 45.5017,
+        longitude: checkout?.address?.longitude || selectedAddress?.lng || city?.city?.longitude || -73.5673,
         landmark: checkout?.address?.landmark || deliveryForm.apartment || "",
       });
 

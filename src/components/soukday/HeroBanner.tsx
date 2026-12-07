@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useCart } from '@/context/SoukdayCartContext';
 import { POPULAR_LOCATIONS } from '@/data/mockData';
 import { LiveWebSettings } from '@/types';
-import { DEFAULT_LIVE_SETTINGS } from '@/services/soukdayApi';
+import { DEFAULT_LIVE_SETTINGS, geocodeAddressQuery } from '@/services/soukdayApi';
 import { useTranslation } from '@/utils/translation';
 import { MapPin, ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -17,6 +17,8 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
   const { isFrench } = useTranslation();
   const [inputVal, setInputVal] = useState(selectedAddress?.postalCode || '');
   const [successNotice, setSuccessNotice] = useState(false);
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState(false);
 
   React.useEffect(() => {
     if (selectedAddress?.postalCode) {
@@ -26,12 +28,13 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
     }
   }, [selectedAddress]);
 
-  const handleApplyAddress = (e?: React.FormEvent) => {
+  const handleApplyAddress = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const clean = inputVal.trim().toUpperCase();
+    const raw = inputVal.trim();
+    const clean = raw.toUpperCase();
     if (!clean) return;
+    setAddressError(null);
 
-    // Match with one of our Quebec locations or use default
     const matched = POPULAR_LOCATIONS.find(
       (loc) => loc.postalCode.replace(/\s+/g, '') === clean.replace(/\s+/g, '') ||
                loc.city.toLowerCase() === clean.toLowerCase()
@@ -41,19 +44,39 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
       setSelectedAddress({
         address: `${matched.city}, QC`,
         city: matched.city,
+        state: 'QC',
+        country: 'CA',
         postalCode: matched.postalCode,
         lat: (matched as any).lat || 45.5017,
         lng: (matched as any).lng || -73.5673,
       });
-    } else {
-      setSelectedAddress({
-        address: `${clean}, QC`,
-        city: 'Montréal & Région',
-        postalCode: clean,
-        lat: 45.5017,
-        lng: -73.5673,
-      });
+      setSuccessNotice(true);
+      setTimeout(() => setSuccessNotice(false), 2500);
+      return;
     }
+
+    setIsGeocoding(true);
+    const geo = await geocodeAddressQuery(raw);
+    setIsGeocoding(false);
+
+    if (!geo) {
+      setAddressError(isFrench
+        ? 'Adresse ou code postal introuvable. Précisez la ville ou le code postal.'
+        : 'Address or postal code not found. Please include city or postal code.');
+      return;
+    }
+
+    setSelectedAddress({
+      address: geo.formattedAddress,
+      city: geo.city || raw,
+      state: geo.state || '',
+      country: geo.country || '',
+      postalCode: geo.postalCode || clean,
+      lat: geo.lat,
+      lng: geo.lng,
+      latitude: geo.lat,
+      longitude: geo.lng,
+    });
 
     setSuccessNotice(true);
     setTimeout(() => setSuccessNotice(false), 2500);
@@ -112,12 +135,16 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
                 </div>
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-6 py-3 bg-[#F68B62] hover:bg-[#e07750] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#F68B62]/30 active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap group hover:shadow-lg hover:shadow-[#F68B62]/40"
+                  disabled={isGeocoding}
+                  className="w-full sm:w-auto px-6 py-3 bg-[#F68B62] hover:bg-[#e07750] disabled:opacity-60 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#F68B62]/30 active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap group hover:shadow-lg hover:shadow-[#F68B62]/40"
                 >
-                  <span>{isFrench ? "DÉCOUVRIR" : "DISCOVER"}</span>
+                  <span>{isGeocoding ? (isFrench ? 'RECHERCHE...' : 'SEARCHING...') : (isFrench ? "DÉCOUVRIR" : "DISCOVER")}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                 </button>
               </form>
+              {addressError && (
+                <p className="text-xs font-semibold text-red-600 px-2 pt-2">{addressError}</p>
+              )}
 
               {/* Success Notification Feedback */}
               {successNotice && selectedAddress && (

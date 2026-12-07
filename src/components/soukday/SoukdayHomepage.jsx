@@ -79,18 +79,28 @@ export default function SoukdayHomepage() {
 
     async function loadData() {
       try {
+        const hasAddressFilter = Boolean(selectedAddress && (selectedAddress.lat || selectedAddress.latitude));
+        const locOptions = hasAddressFilter
+          ? {
+              filterDeliverable: true,
+              state: selectedAddress.state || undefined,
+              country: selectedAddress.country || undefined,
+              city: selectedAddress.city || undefined,
+            }
+          : { filterDeliverable: false };
+
         const [liveCats, liveStores, liveProds, liveSoukdayProds, liveSettings] = await Promise.all([
           fetchLiveCategories(currentLang),
-          fetchLiveSellers(lat, lng),
-          fetchLiveProducts(lat, lng),
+          fetchLiveSellers(lat, lng, locOptions),
+          fetchLiveProducts(lat, lng, locOptions),
           fetchLiveSoukdayProducts(currentLang),
           fetchLiveWebSettings(),
         ]);
 
         if (isMounted) {
           if (liveCats && liveCats.length > 0) setCategories(liveCats);
-          if (liveStores && liveStores.length > 0) setStores(liveStores);
-          if (liveProds && liveProds.length > 0) setProducts(liveProds);
+          if (Array.isArray(liveStores)) setStores(liveStores);
+          if (Array.isArray(liveProds)) setProducts(liveProds);
           if (liveSoukdayProds && liveSoukdayProds.length > 0) {
             setSoukdayProducts(liveSoukdayProds.filter(isDedicatedSoukdayProduct));
           } else if (liveProds && liveProds.length > 0) {
@@ -127,7 +137,7 @@ export default function SoukdayHomepage() {
       <CategorySlider categories={categories} />
 
       {/* 3. Butchers Delivering to You (Vos boucheries halal à proximité - White BG) */}
-      <ButcherSection stores={stores} settings={webSettings || DEFAULT_LIVE_SETTINGS} />
+      <ButcherSection stores={stores} settings={webSettings || DEFAULT_LIVE_SETTINGS} hasSelectedAddress={Boolean(selectedAddress)} />
 
       {/* 5. Combined Order Explanation (Vous commandez épicerie et boucherie?) */}
       <SoukdayHowItWorksSection />

@@ -63,7 +63,9 @@ export default function CartDrawer() {
     return acc;
   }, {} as Record<string, typeof cart>);
 
-  const deliveryFee = cartSubtotal > 50 ? 0 : 4.99;
+  const FREE_DELIVERY_THRESHOLD = 150;
+  const vendorCount = Object.keys(storeGroups).length;
+  const deliveryFee = cartSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : Math.max(1, vendorCount) * 4.99;
   const grandTotal = cartSubtotal + (cartSubtotal > 0 ? deliveryFee : 0);
 
   return (
@@ -235,9 +237,9 @@ export default function CartDrawer() {
                     )}
                   </span>
                 </div>
-                {cartSubtotal < 50 && (
+                {cartSubtotal < FREE_DELIVERY_THRESHOLD && (
                   <div className="text-[11px] text-[#F68B62] bg-[#FCEFEA] border border-[#F68B62]/25 p-2 rounded-xl font-semibold flex items-center justify-between">
-                    <span>Ajoutez <strong>{(50 - cartSubtotal).toFixed(2)}$</strong> pour la livraison gratuite !</span>
+                    <span>Ajoutez <strong>{(FREE_DELIVERY_THRESHOLD - cartSubtotal).toFixed(2)}$</strong> pour la livraison gratuite !</span>
                     <Truck className="w-3.5 h-3.5 shrink-0" />
                   </div>
                 )}

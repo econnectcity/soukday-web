@@ -18,11 +18,13 @@ import {
 interface ButcherSectionProps {
   stores?: StoreType[];
   settings?: LiveWebSettings;
+  hasSelectedAddress?: boolean;
 }
 
 export default function ButcherSection({ 
   stores = [],
-  settings = DEFAULT_LIVE_SETTINGS 
+  settings = DEFAULT_LIVE_SETTINGS,
+  hasSelectedAddress = false
 }: ButcherSectionProps) {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -32,8 +34,10 @@ export default function ButcherSection({
   const isFr = isFrench || currentCode === 'fr' || !currentCode || currentCode.startsWith('fr');
   const sourceStores = stores || [];
 
-  // Show all vendors which are registered in admin
-  const displayButchers = (sourceStores && sourceStores.length > 0) ? sourceStores : (STORES || []);
+  // Show deliverable/active stores; only fallback to mock STORES when browsing with no address set
+  const displayButchers = (sourceStores && sourceStores.length > 0)
+    ? sourceStores
+    : (hasSelectedAddress ? [] : (STORES || []));
 
   const handleStoreClick = (butcher: StoreType) => {
     try {
@@ -148,6 +152,20 @@ export default function ButcherSection({
         </div>
 
         {/* ================= Instacart-Style Store Cards Grid ================= */}
+        {displayButchers.length === 0 ? (
+          <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6 text-center space-y-2">
+            <p className="font-bold text-stone-800 text-sm sm:text-base">
+              {isFr
+                ? 'Aucun commerce local ne couvre encore cette adresse.'
+                : 'No local stores currently deliver to this address.'}
+            </p>
+            <p className="text-xs text-stone-500">
+              {isFr
+                ? 'Modifiez votre adresse ou explorez nos produits expédiés partout au Canada ci-dessous.'
+                : 'Try another address or browse Soukday national shipping products below.'}
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {displayButchers.map((butcher) => {
             const storeName = typeof butcher.name === 'string' && butcher.name !== '[object Object]' 
@@ -268,6 +286,7 @@ export default function ButcherSection({
             );
           })}
         </div>
+        )}
 
       </div>
     </section>

@@ -121,6 +121,20 @@ const OrderSummaryCard = ({
           </span>
         </div>
       )}
+      {checkOutError == false && checkout?.orderType == "doorstep" && Array.isArray(checkoutData?.delivery_charge?.sellers_info) && checkoutData.delivery_charge.sellers_info.length > 0 && (
+        <div className="mb-2 pl-2 border-l-2 border-stone-200 space-y-1">
+          {checkoutData.delivery_charge.sellers_info.map((s, idx) => (
+            <div key={idx} className="flex justify-between items-center text-[11px] text-gray-500">
+              <span className="truncate pr-2">
+                {s.seller_name} {s.distance ? `(${s.distance})` : ""}
+              </span>
+              <span className="font-medium whitespace-nowrap">
+                {setting?.currency} {Number(s.delivery_charge || 0).toFixed(2)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {checkoutData?.promocode_details && checkOutError == false && (
         <div className="flex justify-between items-center mb-2">

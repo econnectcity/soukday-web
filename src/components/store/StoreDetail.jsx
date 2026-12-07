@@ -40,15 +40,15 @@ import {
 
 function CanadaFlag({ className = "w-4 h-3" }) {
   return (
-    <svg 
-      viewBox="0 0 640 480" 
-      className={className} 
+    <svg
+      viewBox="0 0 640 480"
+      className={className}
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <path fill="#d80621" d="M0 0h640v480H0z"/>
-      <path fill="#ffffff" d="M160 0h320v480H160z"/>
-      <path fill="#d80621" d="m320 72.8 13.6 42.6 30.6-20.9-10 40 44-7.4-23.7 34.3 43.1 19.3-43 14 18.3 38.6-35.3-7.5 4.3 39-31.9-25.7-4 75.8h-12l-4-75.8-31.9 25.7 4.3-39-35.3 7.5 18.3-38.6-43-14 43.1-19.3-23.7-34.3 44 7.4-10-40 30.6 20.9z"/>
+      <path fill="#d80621" d="M0 0h640v480H0z" />
+      <path fill="#ffffff" d="M160 0h320v480H160z" />
+      <path fill="#d80621" d="m320 72.8 13.6 42.6 30.6-20.9-10 40 44-7.4-23.7 34.3 43.1 19.3-43 14 18.3 38.6-35.3-7.5 4.3 39-31.9-25.7-4 75.8h-12l-4-75.8-31.9 25.7 4.3-39-35.3 7.5 18.3-38.6-43-14 43.1-19.3-23.7-34.3 44 7.4-10-40 30.6 20.9z" />
     </svg>
   );
 }
@@ -155,10 +155,10 @@ export default function StoreDetail() {
               ) {
                 setHeaderLogo(liveLogo);
               }
-            } catch (e) {}
+            } catch (e) { }
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [setting, webSettings]);
 
@@ -241,7 +241,11 @@ export default function StoreDetail() {
           setStore(match);
         }
 
-        const liveSellers = await fetchLiveSellers();
+        const liveSellers = await fetchLiveSellers(customerLat, customerLng, {
+          state: selectedAddress?.state || undefined,
+          country: selectedAddress?.country || undefined,
+          city: selectedAddress?.city || undefined,
+        });
         if (liveSellers && liveSellers.length > 0 && isMounted) {
           const liveMatch = liveSellers.find(
             (s) =>
@@ -278,7 +282,7 @@ export default function StoreDetail() {
               description: data.translations?.store_description || data.store_description || prev?.description,
             }));
           }
-        } catch (e) {}
+        } catch (e) { }
       } catch (err) {
         console.warn('Store load error:', err);
       } finally {
@@ -300,7 +304,11 @@ export default function StoreDetail() {
       try {
         let storeId = store?.id;
         if (!storeId && currentSlug) {
-          const liveSellers = await fetchLiveSellers();
+          const liveSellers = await fetchLiveSellers(customerLat, customerLng, {
+            state: selectedAddress?.state || undefined,
+            country: selectedAddress?.country || undefined,
+            city: selectedAddress?.city || undefined,
+          });
           const liveMatch = liveSellers?.find(
             (s) =>
               s.slug === currentSlug ||
@@ -453,17 +461,17 @@ export default function StoreDetail() {
   const customerLat = selectedAddress?.lat
     ? parseFloat(selectedAddress.lat)
     : selectedAddress?.latitude
-    ? parseFloat(selectedAddress.latitude)
-    : cityState?.latitude
-    ? parseFloat(cityState.latitude)
-    : 45.5017;
+      ? parseFloat(selectedAddress.latitude)
+      : cityState?.latitude
+        ? parseFloat(cityState.latitude)
+        : 45.5017;
   const customerLng = selectedAddress?.lng
     ? parseFloat(selectedAddress.lng)
     : selectedAddress?.longitude
-    ? parseFloat(selectedAddress.longitude)
-    : cityState?.longitude
-    ? parseFloat(cityState.longitude)
-    : -73.5673;
+      ? parseFloat(selectedAddress.longitude)
+      : cityState?.longitude
+        ? parseFloat(cityState.longitude)
+        : -73.5673;
 
   const storeLat = store?.latitude || 45.5200;
   const storeLng = store?.longitude || -73.5800;
@@ -476,9 +484,9 @@ export default function StoreDetail() {
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos((customerLat * Math.PI) / 180) *
-        Math.cos((storeLat * Math.PI) / 180) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
+      Math.cos((storeLat * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     const dist = R * c;
     return isNaN(dist) || dist < 0.5 ? (store?.distanceKm || 2.4) : Math.round(dist * 10) / 10;
@@ -551,7 +559,7 @@ export default function StoreDetail() {
          ═══════════════════════════════════════════════════════════════════════ */}
       <header className="sticky top-0 z-40 bg-white border-b border-stone-200/90 shadow-2xs h-[68px] flex items-center w-full">
         <div className="w-full px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-2.5 sm:gap-4">
-          
+
           {/* LEFT: 1 (Hamburger) + 2 (Official Soukday Logo) */}
           <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
             {/* 1. 3-bars hamburger menu button */}
@@ -602,7 +610,7 @@ export default function StoreDetail() {
 
           {/* RIGHT: 5 (Delivery Time & Address) + 6 (Brand Orange Cart Button with $150 limit) + Language Switcher (in end after cart button) */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            
+
             {/* 5. Delivery time & customer address (Accurate with store address to customer address) */}
             <div
               onClick={() => setIsAddressModalOpen(true)}
@@ -634,8 +642,8 @@ export default function StoreDetail() {
                   <span>🎉 {isFrench ? 'Livraison 0 $ débloquée' : 'Free delivery unlocked'}</span>
                 ) : (
                   <span>
-                    {isFrench 
-                      ? `Livraison 0 $ dès 150 $ (encore ${remainingForFreeShipping.toFixed(0)} $)` 
+                    {isFrench
+                      ? `Livraison 0 $ dès 150 $ (encore ${remainingForFreeShipping.toFixed(0)} $)`
                       : `Free delivery over $150 ($${remainingForFreeShipping.toFixed(0)} left)`}
                   </span>
                 )}
@@ -657,14 +665,14 @@ export default function StoreDetail() {
             </button>
 
             {/* Language Switcher - Placed at the end after the cart button */}
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={() => {
                 const available = languageState?.availableLanguages || [];
                 const activeCode = (currentCode || 'fr').toLowerCase();
                 let nextLang = available.find(l => (l.code || '').toLowerCase() !== activeCode);
                 if (!nextLang) {
-                  nextLang = activeCode === 'fr' 
+                  nextLang = activeCode === 'fr'
                     ? { id: 3, name: "English", code: "en", type: "LTR", display_name: "English" }
                     : { id: 5, name: "Français", code: "fr", type: "LTR", display_name: "Français (CA)" };
                 }
@@ -697,26 +705,23 @@ export default function StoreDetail() {
                * Backdrop overlay fades in/out with ease-in-out transition
          ═══════════════════════════════════════════════════════════════════════ */}
       <div
-        className={`fixed inset-0 z-50 transition-all duration-300 ease-in-out ${
-          isSidebarMenuOpen
+        className={`fixed inset-0 z-50 transition-all duration-300 ease-in-out ${isSidebarMenuOpen
             ? 'visible pointer-events-auto'
             : 'invisible pointer-events-none delay-300'
-        }`}
+          }`}
         aria-hidden={!isSidebarMenuOpen}
       >
         {/* Backdrop overlay */}
         <div
-          className={`fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300 ease-in-out ${
-            isSidebarMenuOpen ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300 ease-in-out ${isSidebarMenuOpen ? 'opacity-100' : 'opacity-0'
+            }`}
           onClick={() => setIsSidebarMenuOpen(false)}
         />
 
         {/* Drawer Panel: slides from left (-translate-x-full) to right (translate-x-0) */}
         <div
-          className={`fixed top-0 bottom-0 left-0 w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col justify-between z-10 overflow-y-auto transition-transform duration-300 ease-in-out transform ${
-            isSidebarMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`fixed top-0 bottom-0 left-0 w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col justify-between z-10 overflow-y-auto transition-transform duration-300 ease-in-out transform ${isSidebarMenuOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
         >
           <div>
             <div className="flex items-center justify-between p-5 border-b border-stone-100">
@@ -840,10 +845,10 @@ export default function StoreDetail() {
          ═══════════════════════════════════════════════════════════════════════ */}
       <div className="w-full px-3 sm:px-4 lg:px-5 flex-1">
         <div className="flex gap-3.5 sm:gap-4 lg:gap-5 items-start w-full">
-          
+
           {/* ─── LEFT SIDEBAR (100% Fixed, Independent Scroll) ──────────────── */}
           <aside className="w-52 xl:w-56 2xl:w-60 shrink-0 hidden lg:flex flex-col sticky top-[68px] h-[calc(100vh-68px)] overflow-y-auto overscroll-contain custom-sidebar-scroll py-5 pb-16 pr-2.5 space-y-5 select-none border-r border-stone-100/90">
-            
+
             {/* Store Brand Card - Clickable (Logo, Store Name & Text all centered inside this box) */}
             <div
               onClick={() => setIsStoreInfoModalOpen(true)}
@@ -882,11 +887,10 @@ export default function StoreDetail() {
                   setSelectedAisleSlug(null);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'shop' && selectedAisleSlug === null
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === 'shop' && selectedAisleSlug === null
                     ? 'bg-[#F68B62] text-white shadow-md shadow-[#F68B62]/35 scale-[1.01]'
                     : 'text-stone-700 hover:bg-stone-100'
-                }`}
+                  }`}
               >
                 <StoreIcon className="w-4 h-4" />
                 <span>{isFrench ? 'Magasiner' : 'Shop'}</span>
@@ -900,11 +904,10 @@ export default function StoreDetail() {
                   setInStoreSearchQuery('');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'buy_again'
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${activeTab === 'buy_again'
                     ? 'bg-[#F68B62] text-white shadow-md shadow-[#F68B62]/35 scale-[1.01]'
                     : 'text-stone-700 hover:bg-stone-100'
-                }`}
+                  }`}
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>{isFrench ? 'Acheter de nouveau' : 'Buy again'}</span>
@@ -926,19 +929,17 @@ export default function StoreDetail() {
                     setActiveTab('shop');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    selectedAisleSlug === null && activeTab === 'shop'
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${selectedAisleSlug === null && activeTab === 'shop'
                       ? 'bg-[#F68B62] text-white shadow-md shadow-[#F68B62]/35 scale-[1.01]'
                       : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-                  }`}
+                    }`}
                 >
                   <span>{isFrench ? 'Tous les rayons' : 'All Aisles'}</span>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full transition-colors ${
-                      selectedAisleSlug === null && activeTab === 'shop'
+                    className={`text-[10px] px-2 py-0.5 rounded-full transition-colors ${selectedAisleSlug === null && activeTab === 'shop'
                         ? 'bg-white/25 text-white font-black'
                         : 'text-stone-400 bg-stone-100'
-                    }`}
+                      }`}
                   >
                     {products.length}
                   </span>
@@ -957,19 +958,17 @@ export default function StoreDetail() {
                         setActiveTab('shop');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        isActive
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isActive
                           ? 'bg-[#F68B62] text-white shadow-md shadow-[#F68B62]/35 scale-[1.01]'
                           : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-                      }`}
+                        }`}
                     >
                       <span className="truncate pr-2">{aisle.name}</span>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 transition-colors ${
-                          isActive
+                        className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 transition-colors ${isActive
                             ? 'bg-white/25 text-white font-black'
                             : 'text-stone-400 bg-stone-100'
-                        }`}
+                          }`}
                       >
                         {aisle.products.length}
                       </span>
@@ -983,7 +982,7 @@ export default function StoreDetail() {
 
           {/* ─── RIGHT FLUID CONTENT (Dense multi-column product grids) ── */}
           <main className="flex-1 min-w-0 py-4 sm:py-5">
-            
+
             {/* 1. BUY AGAIN VIEW (when "Acheter de nouveau" is selected) */}
             {activeTab === 'buy_again' ? (
               <div>
@@ -1061,8 +1060,8 @@ export default function StoreDetail() {
                       {isFrench ? 'Aucun produit trouvé dans ce magasin' : 'No products found inside this store'}
                     </h3>
                     <p className="text-xs text-stone-500">
-                      {isFrench 
-                        ? 'La recherche est strictement limitée aux articles de ce commerce.' 
+                      {isFrench
+                        ? 'La recherche est strictement limitée aux articles de ce commerce.'
                         : 'Search is strictly scoped to this store only.'}
                     </p>
                   </div>
@@ -1192,7 +1191,7 @@ export default function StoreDetail() {
 
             {/* Comprehensive Store Policies (Scrollable with Orange scrollbar) */}
             <div className="flex-1 overflow-y-auto custom-sidebar-scroll pr-1.5 py-4 space-y-3.5 text-xs text-stone-700">
-              
+
               {/* 1. Pricing Policy */}
               <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-1">
                 <div className="font-black text-stone-900 flex items-center gap-2">
@@ -1537,11 +1536,10 @@ function AisleShelfRow({
                   type="button"
                   onClick={() => handleScroll('left')}
                   disabled={!canScrollLeft}
-                  className={`w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center transition-all ${
-                    canScrollLeft
+                  className={`w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center transition-all ${canScrollLeft
                       ? 'bg-white hover:bg-stone-50 hover:border-[#F68B62] text-stone-700 hover:text-[#F68B62] shadow-2xs active:scale-95 cursor-pointer'
                       : 'bg-stone-100/60 text-stone-300 border-stone-150 cursor-not-allowed opacity-40'
-                  }`}
+                    }`}
                   aria-label={isFrench ? 'Précédent' : 'Previous'}
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -1550,11 +1548,10 @@ function AisleShelfRow({
                   type="button"
                   onClick={() => handleScroll('right')}
                   disabled={!canScrollRight}
-                  className={`w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center transition-all ${
-                    canScrollRight
+                  className={`w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center transition-all ${canScrollRight
                       ? 'bg-white hover:bg-stone-50 hover:border-[#F68B62] text-stone-700 hover:text-[#F68B62] shadow-2xs active:scale-95 cursor-pointer'
                       : 'bg-stone-100/60 text-stone-300 border-stone-150 cursor-not-allowed opacity-40'
-                  }`}
+                    }`}
                   aria-label={isFrench ? 'Suivant' : 'Next'}
                 >
                   <ChevronRight className="w-4 h-4" />
