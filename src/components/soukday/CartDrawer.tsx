@@ -216,7 +216,7 @@ export default function CartDrawer() {
                 const sellerRate = shippingQuote.sellersInfo.find(
                   (s: any) => (sellerId && Number(s.seller_id) === Number(sellerId)) || (s.seller_name && s.seller_name === storeName)
                 );
-                const isEasyPost = sellerRate?.shipping_provider === 'easypost';
+                const isEasyPost = ['easypost', 'purolator', 'fedex', 'ups'].includes(sellerRate?.shipping_provider);
                 const isSoukdayDirect = isEasyPost || (firstP as any)?.storeType === 'soukday_direct' || (firstP as any)?.seller_id == 11;
                 return (
                   <div key={storeName} className={`space-y-3 p-3.5 rounded-2xl border ${

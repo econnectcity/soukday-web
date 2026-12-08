@@ -129,7 +129,7 @@ const OrderSummaryCard = ({
               <div className="min-w-0">
                 <div className="font-medium text-gray-700 dark:text-gray-300 truncate">{s.seller_name}</div>
                 <div className="text-[10px] text-gray-500">
-                  {s.shipping_provider === "easypost" && (s.carrier || s.service)
+                  {["easypost", "purolator", "fedex", "ups"].includes(s.shipping_provider) && (s.carrier || s.service)
                     ? `${[s.carrier, s.service].filter(Boolean).join(" - ")}${s.distance ? ` · ${s.distance}` : ""}`
                     : `Livraison locale${s.distance ? ` · ${s.distance}` : ""}`}
                 </div>

@@ -1925,7 +1925,7 @@ const Checkout = () => {
                           Array.isArray(s.available_options) &&
                           (s.available_options.length > 1 ||
                             s.available_options.some(
-                              (o) => o.provider === "easypost" || o.provider === "all_canada" || o.provider === "intl_shipping"
+                              (o) => ["easypost", "purolator", "fedex", "ups", "all_canada", "intl_shipping"].includes(o.provider)
                             ))
                       );
                       return (
@@ -2050,7 +2050,7 @@ const Checkout = () => {
                                     const isSelected =
                                       currentSel?.option_key === opt.option_key &&
                                       (currentSel?.rate_id || null) === (opt.rate_id || null);
-                                    const isEasyPost = opt.provider === "easypost";
+                                    const isEasyPost = ["easypost", "purolator", "fedex", "ups"].includes(opt.provider);
                                     const optPrice = Number(opt.price || 0);
                                     const displayLabel = opt.label || [opt.carrier, opt.service].filter(Boolean).join(" - ");
 
