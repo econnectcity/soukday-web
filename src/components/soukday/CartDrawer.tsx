@@ -41,14 +41,15 @@ export default function CartDrawer() {
     loading: boolean;
     totalDelivery: number | null;
     sellersInfo: any[];
+    hasUndeliverable: boolean;
     error: string | null;
-  }>({ loading: false, totalDelivery: null, sellersInfo: [], error: null });
+  }>({ loading: false, totalDelivery: null, sellersInfo: [], hasUndeliverable: false, error: null });
 
   React.useEffect(() => {
     if (!isCartOpen || cart.length === 0) return;
 
     if (!hasAddress) {
-      setShippingQuote({ loading: false, totalDelivery: null, sellersInfo: [], error: null });
+      setShippingQuote({ loading: false, totalDelivery: null, sellersInfo: [], hasUndeliverable: false, error: null });
       return;
     }
 
@@ -81,17 +82,21 @@ export default function CartDrawer() {
       .then((res) => {
         if (!active) return;
         if (res?.status == 1 && res?.data) {
+          const sellersList = Array.isArray(res.data.sellers_info) ? res.data.sellers_info : [];
+          const hasUndeliv = Boolean(res.data.has_undeliverable_items) || sellersList.some((s: any) => Number(s?.is_deliverable) === 0);
           setShippingQuote({
             loading: false,
-            totalDelivery: Number(res.data.total_delivery_charge ?? 0),
-            sellersInfo: Array.isArray(res.data.sellers_info) ? res.data.sellers_info : [],
-            error: null,
+            totalDelivery: hasUndeliv ? null : Number(res.data.total_delivery_charge ?? 0),
+            sellersInfo: sellersList,
+            hasUndeliverable: hasUndeliv,
+            error: hasUndeliv ? (res.data.undeliverable_items?.[0]?.reason || sellersList.find((s: any) => Number(s?.is_deliverable) === 0)?.not_deliverable_reason || null) : null,
           });
         } else {
           setShippingQuote({
             loading: false,
             totalDelivery: null,
             sellersInfo: [],
+            hasUndeliverable: false,
             error: res?.message || null,
           });
         }
@@ -225,23 +230,31 @@ export default function CartDrawer() {
                           <span className="truncate">{storeName}</span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isEasyPost
-                              ? 'bg-blue-100 text-blue-800'
-                              : isSoukdayDirect
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-[#FCEFEA] text-[#F68B62]'
-                          }`}>
-                            {isEasyPost
-                              ? `${sellerRate?.carrier || 'Carrier'} - ${sellerRate?.service || ''}`
-                              : 'Livraison Locale'}
-                          </span>
-                          {sellerRate && (
-                            <span className="text-[11px] font-black text-stone-800">
-                              {Number(sellerRate.delivery_charge || 0) === 0
-                                ? 'Gratuite'
-                                : `${Number(sellerRate.delivery_charge || 0).toFixed(2)}$`}
+                          {sellerRate && Number(sellerRate.is_deliverable) === 0 ? (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
+                              Indisponible ici
                             </span>
+                          ) : (
+                            <>
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                isEasyPost
+                                  ? 'bg-[#FCEFEA] text-[#e06836]'
+                                  : isSoukdayDirect
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-[#FCEFEA] text-[#F68B62]'
+                              }`}>
+                                {isEasyPost
+                                  ? `${sellerRate?.carrier || 'Carrier'} - ${sellerRate?.service || ''}`
+                                  : 'Livraison Locale'}
+                              </span>
+                              {sellerRate && (
+                                <span className="text-[11px] font-black text-stone-800">
+                                  {Number(sellerRate.delivery_charge || 0) === 0
+                                    ? 'Gratuite'
+                                    : `${Number(sellerRate.delivery_charge || 0).toFixed(2)}$`}
+                                </span>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>
@@ -367,6 +380,8 @@ export default function CartDrawer() {
                       </button>
                     ) : shippingQuote.loading ? (
                       <span className="text-stone-400">Calcul...</span>
+                    ) : shippingQuote.hasUndeliverable ? (
+                      <span className="text-red-600 font-semibold">Indisponible à cette adresse</span>
                     ) : shippingQuote.totalDelivery === null ? (
                       <span className="text-stone-400">Calculés à la caisse</span>
                     ) : deliveryFee === 0 ? (

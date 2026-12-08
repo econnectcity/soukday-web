@@ -195,7 +195,9 @@ const OrderSummaryCard = ({
           role="alert"
         >
           <p className="font-semibold mb-1">
-            {t("delivery_unavailable_title") || "Livraison indisponible à cette adresse"}
+            {t("delivery_unavailable_title") && t("delivery_unavailable_title") !== "delivery_unavailable_title"
+              ? t("delivery_unavailable_title")
+              : "Livraison indisponible à cette adresse"}
           </p>
           <p>
             {checkOutErrorMsg ||
