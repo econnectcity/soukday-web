@@ -4,6 +4,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { useCart } from '@/context/SoukdayCartContext';
 import { useRouter } from 'next/router';
+import * as api from '@/api/apiRoutes';
 import { 
   X, 
   Trash2, 
@@ -13,12 +14,14 @@ import {
   Truck, 
   ArrowRight, 
   Store as StoreIcon,
-  ShieldCheck
+  ShieldCheck,
+  MapPin
 } from 'lucide-react';
 
 export default function CartDrawer() {
   const router = useRouter();
   const user = useSelector((state: any) => state.User);
+  const city = useSelector((state: any) => state.City?.city);
   const setting = useSelector((state: any) => state.Setting?.setting);
   const { 
     cart, 
@@ -30,6 +33,69 @@ export default function CartDrawer() {
     cartCount,
     selectedAddress 
   } = useCart();
+
+  const [shippingQuote, setShippingQuote] = React.useState<{
+    loading: boolean;
+    totalDelivery: number | null;
+    sellersInfo: any[];
+    error: string | null;
+  }>({ loading: false, totalDelivery: null, sellersInfo: [], error: null });
+
+  React.useEffect(() => {
+    if (!isCartOpen || cart.length === 0) return;
+
+    const variantIds = cart
+      .map((i) => (i.product as any)?.variant_id || (i.product as any)?.variantId || i.product?.id)
+      .filter(Boolean)
+      .join(',');
+    const quantities = cart.map((i) => i.quantity || 1).join(',');
+    if (!variantIds) return;
+
+    const lat = Number(selectedAddress?.lat || selectedAddress?.latitude || city?.latitude || 45.5017);
+    const lng = Number(selectedAddress?.lng || selectedAddress?.longitude || city?.longitude || -73.5673);
+
+    let active = true;
+    setShippingQuote((prev) => ({ ...prev, loading: true, error: null }));
+
+    api.getShippingRates({
+      latitude: lat,
+      longitude: lng,
+      variant_ids: variantIds,
+      quantities,
+      city: selectedAddress?.city || city?.name || '',
+      state: selectedAddress?.state || city?.state || '',
+      country: selectedAddress?.country || city?.country || 'CA',
+      postalCode: selectedAddress?.postalCode || '',
+      street: selectedAddress?.street || selectedAddress?.address || '',
+      order_type: 'doorstep',
+    })
+      .then((res) => {
+        if (!active) return;
+        if (res?.status == 1 && res?.data) {
+          setShippingQuote({
+            loading: false,
+            totalDelivery: Number(res.data.total_delivery_charge ?? 0),
+            sellersInfo: Array.isArray(res.data.sellers_info) ? res.data.sellers_info : [],
+            error: null,
+          });
+        } else {
+          setShippingQuote({
+            loading: false,
+            totalDelivery: null,
+            sellersInfo: [],
+            error: res?.message || null,
+          });
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setShippingQuote((prev) => ({ ...prev, loading: false }));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isCartOpen, cart, selectedAddress, city]);
 
   // Prevent background body scrolling when drawer is open
   React.useEffect(() => {
@@ -63,9 +129,9 @@ export default function CartDrawer() {
     return acc;
   }, {} as Record<string, typeof cart>);
 
-  const FREE_DELIVERY_THRESHOLD = 150;
   const vendorCount = Object.keys(storeGroups).length;
-  const deliveryFee = cartSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : Math.max(1, vendorCount) * 4.99;
+  const fallbackFee = Math.max(1, vendorCount) * 5.0;
+  const deliveryFee = shippingQuote.totalDelivery !== null ? shippingQuote.totalDelivery : fallbackFee;
   const grandTotal = cartSubtotal + (cartSubtotal > 0 ? deliveryFee : 0);
 
   return (
@@ -134,24 +200,59 @@ export default function CartDrawer() {
             ) : (
               Object.entries(storeGroups).map(([storeName, items]) => {
                 const firstP = items[0]?.product || items[0];
-                const isSoukdayDirect = (firstP as any)?.storeType === 'soukday_direct' || (firstP as any)?.seller_id == 11;
+                const sellerId = (firstP as any)?.seller_id;
+                const sellerRate = shippingQuote.sellersInfo.find(
+                  (s: any) => (sellerId && Number(s.seller_id) === Number(sellerId)) || (s.seller_name && s.seller_name === storeName)
+                );
+                const isEasyPost = sellerRate?.shipping_provider === 'easypost';
+                const isSoukdayDirect = isEasyPost || (firstP as any)?.storeType === 'soukday_direct' || (firstP as any)?.seller_id == 11;
                 return (
                   <div key={storeName} className={`space-y-3 p-3.5 rounded-2xl border ${
                     isSoukdayDirect ? 'bg-[#FCEFEA]/45 border-[#F68B62]/30' : 'bg-stone-50/70 border-stone-200/70'
                   }`}>
-                    {/* Store Title */}
-                    <div className="flex items-center justify-between border-b border-stone-200/60 pb-2">
-                      <div className="flex items-center gap-1.5 font-black text-xs text-stone-900">
-                        <StoreIcon className="w-3.5 h-3.5 text-[#F68B62]" />
-                        <span>{storeName}</span>
+                    {/* Store Title + Radius & Shipping Cost */}
+                    <div className="space-y-1 border-b border-stone-200/60 pb-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 font-black text-xs text-stone-900 min-w-0">
+                          <StoreIcon className="w-3.5 h-3.5 text-[#F68B62] shrink-0" />
+                          <span className="truncate">{storeName}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            isEasyPost
+                              ? 'bg-blue-100 text-blue-800'
+                              : isSoukdayDirect
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-[#FCEFEA] text-[#F68B62]'
+                          }`}>
+                            {isEasyPost
+                              ? `${sellerRate?.carrier || 'Carrier'} - ${sellerRate?.service || ''}`
+                              : 'Livraison Locale'}
+                          </span>
+                          {sellerRate && (
+                            <span className="text-[11px] font-black text-stone-800">
+                              {Number(sellerRate.delivery_charge || 0) === 0
+                                ? 'Gratuite'
+                                : `${Number(sellerRate.delivery_charge || 0).toFixed(2)}$`}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        isSoukdayDirect
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-[#FCEFEA] text-[#F68B62]'
-                      }`}>
-                        {isSoukdayDirect ? 'Expédition Canada & USA' : 'Livraison Locale'}
-                      </span>
+                      {sellerRate && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+                          <MapPin className="w-3 h-3 text-[#F68B62] shrink-0" />
+                          {sellerRate?.origin_address?.city && (
+                            <span>Depuis {sellerRate.origin_address.city} •</span>
+                          )}
+                          {sellerRate?.distance && (
+                            <span className="font-semibold text-emerald-700">
+                              Distance : {sellerRate.distance}
+                              {!isEasyPost && sellerRate?.max_radius_km ? ` (rayon max ${sellerRate.max_radius_km} km)` : ''}
+                            </span>
+                          )}
+                          {sellerRate?.duration && <span>• {sellerRate.duration}</span>}
+                        </div>
+                      )}
                     </div>
 
                     {/* Store Items */}
@@ -234,17 +335,18 @@ export default function CartDrawer() {
                 <div className="flex justify-between">
                   <span>Frais de livraison estimés</span>
                   <span className="font-bold text-stone-900">
-                    {deliveryFee === 0 ? (
+                    {shippingQuote.loading ? (
+                      <span className="text-stone-400">Calcul...</span>
+                    ) : deliveryFee === 0 ? (
                       <span className="text-[#FF7A45] font-bold">Gratuite</span>
                     ) : (
                       `${deliveryFee.toFixed(2)}$`
                     )}
                   </span>
                 </div>
-                {cartSubtotal < FREE_DELIVERY_THRESHOLD && (
-                  <div className="text-[11px] text-[#F68B62] bg-[#FCEFEA] border border-[#F68B62]/25 p-2 rounded-xl font-semibold flex items-center justify-between">
-                    <span>Ajoutez <strong>{(FREE_DELIVERY_THRESHOLD - cartSubtotal).toFixed(2)}$</strong> pour la livraison gratuite !</span>
-                    <Truck className="w-3.5 h-3.5 shrink-0" />
+                {shippingQuote.error && (
+                  <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2 rounded-xl font-medium">
+                    {shippingQuote.error}
                   </div>
                 )}
                 <div className="flex justify-between pt-2 border-t border-stone-100 text-sm font-black text-stone-900">

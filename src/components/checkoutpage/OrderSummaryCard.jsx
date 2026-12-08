@@ -129,7 +129,7 @@ const OrderSummaryCard = ({
               <span className="truncate pr-2">
                 {s.seller_name}
                 {s.carrier || s.service
-                  ? ` · ${[s.carrier, s.service].filter(Boolean).join(" - ")}`
+                  ? ` · ${[s.carrier, s.service].filter(Boolean).join(" - ")}${s.distance ? ` (${s.distance})` : ""}`
                   : s.distance
                   ? ` (${s.distance})`
                   : ""}

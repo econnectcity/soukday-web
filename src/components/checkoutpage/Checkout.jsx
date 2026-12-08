@@ -1961,16 +1961,18 @@ const Checkout = () => {
                             </span>
                             <div>
                               <h2 className="font-bold text-base md:text-xl text-gray-900 dark:text-gray-100">
-                                {t("shipping_method") || "Mode de livraison"}
+                                {t("shipping_method") && t("shipping_method") !== "shipping_method" ? t("shipping_method") : "Mode de livraison"}
                               </h2>
                               <p className="text-xs text-gray-500 dark:text-gray-400">
-                                {t("select_shipping_per_vendor") || "Choisissez la livraison locale ou un transporteur pour chaque boutique"}
+                                {t("select_shipping_per_vendor") && t("select_shipping_per_vendor") !== "select_shipping_per_vendor"
+                                  ? t("select_shipping_per_vendor")
+                                  : "Choisissez la livraison locale (selon la distance) ou un transporteur pour chaque boutique"}
                               </p>
                             </div>
                           </div>
                           {shippingRatesLoading && (
                             <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 animate-pulse">
-                              {t("updating_rates") || "Mise à jour des tarifs..."}
+                              {t("updating_rates") && t("updating_rates") !== "updating_rates" ? t("updating_rates") : "Mise à jour des tarifs..."}
                             </span>
                           )}
                         </div>
@@ -2003,6 +2005,12 @@ const Checkout = () => {
                                         <span>
                                           Expédié depuis {sellerInfo.origin_address.city}
                                           {sellerInfo.origin_address.state ? `, ${sellerInfo.origin_address.state}` : ""}
+                                        </span>
+                                      )}
+                                      {sellerInfo?.distance && (
+                                        <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                          • Distance : {sellerInfo.distance}
+                                          {sellerInfo?.max_radius_km ? ` (rayon max ${sellerInfo.max_radius_km} km)` : ""}
                                         </span>
                                       )}
                                       {weightKg && Number(weightKg) > 0 && (
@@ -2057,9 +2065,11 @@ const Checkout = () => {
                                                 </span>
                                               )}
                                             </div>
-                                            {(opt.eta_text || opt.delivery_days > 0) && (
+                                            {(opt.eta_text || opt.delivery_days > 0 || (!isEasyPost && sellerInfo?.distance)) && (
                                               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                {opt.eta_text || `Est. ${opt.delivery_days} business day(s)`}
+                                                {!isEasyPost && sellerInfo?.distance
+                                                  ? `Tarif calculé selon votre distance (${sellerInfo.distance}${sellerInfo?.max_radius_km ? ` dans un rayon de ${sellerInfo.max_radius_km} km` : ""})${opt.eta_text ? ` • ${opt.eta_text}` : ""}`
+                                                  : opt.eta_text || `Est. ${opt.delivery_days} business day(s)`}
                                               </p>
                                             )}
                                           </div>
