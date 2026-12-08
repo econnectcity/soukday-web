@@ -123,6 +123,8 @@ const Checkout = () => {
   // step 3 variables
   const [checkoutData, setCheckoutData] = useState(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState();
+  const [selectedShippingOptions, setSelectedShippingOptions] = useState({});
+  const [shippingRatesLoading, setShippingRatesLoading] = useState(false);
 
   useEffect(() => {
     fetchAddress();
@@ -146,6 +148,16 @@ const Checkout = () => {
     checkout?.orderType,
     checkout?.timeSlot,
   ]);
+
+  useEffect(() => {
+    if (checkout?.orderType !== "doorstep") return;
+    const pc = (deliveryForm?.postalCode || "").trim();
+    if (!pc && !deliveryForm?.city && !deliveryForm?.street) return;
+    const timer = setTimeout(() => {
+      handleFetchCheckout();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [deliveryForm?.postalCode, deliveryForm?.city, deliveryForm?.state, deliveryForm?.street]);
 
   const getCurrentUser = async () => {
     if (!token) return;
@@ -253,8 +265,21 @@ const Checkout = () => {
     handleFilterTimeSlots();
   }, [checkout?.selectedDate, timeSlots]);
 
-  const handleFetchCheckout = async () => {
+  const handleFetchCheckout = async (overrideSelectedOptions = null) => {
     const couponseCodeId = cart?.promo_code?.promo_code_id;
+    const activeSelectedOptions = overrideSelectedOptions ?? selectedShippingOptions;
+    const destPostalCode =
+      checkout?.address?.pincode ||
+      checkout?.address?.postal_code ||
+      selectedAddress?.pincode ||
+      deliveryForm?.postalCode ||
+      "";
+    const destStreet =
+      checkout?.address?.address ||
+      checkout?.address?.street ||
+      selectedAddress?.address ||
+      deliveryForm?.street ||
+      "";
     const lat =
       checkout?.address?.latitude ||
       selectedAddress?.lat ||
@@ -302,9 +327,12 @@ const Checkout = () => {
             longitude: lng,
             variant_ids: activeGuestCart.map(i => i.product_variant_id || i.variant_id || i.id).join(","),
             quantities: activeGuestCart.map(i => i.quantity || i.qty || 1).join(","),
-            state: checkout?.address?.state || selectedAddress?.state || "",
+            state: checkout?.address?.state || selectedAddress?.state || deliveryForm?.state || "",
             country: checkout?.address?.country || selectedAddress?.country || "",
-            city: checkout?.address?.city || selectedAddress?.city || "",
+            city: checkout?.address?.city || selectedAddress?.city || deliveryForm?.city || "",
+            postalCode: destPostalCode,
+            street: destStreet,
+            selected_shipping_options: activeSelectedOptions,
           });
           if (response?.status == 1) {
             const subTotal = Number(response?.data?.sub_total || 0);
@@ -339,6 +367,32 @@ const Checkout = () => {
             dispatch(setCartCheckout({ data: guestCheckoutData }));
             dispatch(setCheckoutTotal({ data: guestCheckoutData.total_amount }));
             setCheckoutData(guestCheckoutData);
+            const guestSellers = response?.data?.delivery_charge?.sellers_info || [];
+            if (Array.isArray(guestSellers) && guestSellers.length > 0) {
+              setSelectedShippingOptions((prev) => {
+                const next = { ...prev };
+                let changed = false;
+                guestSellers.forEach((s) => {
+                  if (!s?.seller_id) return;
+                  const sid = String(s.seller_id);
+                  const opts = Array.isArray(s.available_options) ? s.available_options : [];
+                  const cur = next[sid];
+                  const stillValid = cur && opts.some(
+                    (o) => o.option_key === cur.option_key && (o.rate_id || null) === (cur.rate_id || null)
+                  );
+                  if (!stillValid && s.selected_option_key) {
+                    next[sid] = {
+                      provider: s.shipping_provider,
+                      option_key: s.selected_option_key,
+                      rate_id: s.easypost_rate_id || null,
+                      shipment_id: s.easypost_shipment_id || null,
+                    };
+                    changed = true;
+                  }
+                });
+                return changed ? next : prev;
+              });
+            }
             if (hasUndeliverable) {
               const firstUndeliv = response.data.cart.find(i => Number(i.is_deliverable) === 0);
               setCheckOutError(true);
@@ -363,9 +417,12 @@ const Checkout = () => {
         promocode_id: couponseCodeId,
         order_type: checkout?.orderType,
         is_free_delivery: checkout?.timeSlot?.is_free_delivery,
-        state: checkout?.address?.state || selectedAddress?.state || "",
+        state: checkout?.address?.state || selectedAddress?.state || deliveryForm?.state || "",
         country: checkout?.address?.country || selectedAddress?.country || "",
-        city: checkout?.address?.city || selectedAddress?.city || "",
+        city: checkout?.address?.city || selectedAddress?.city || deliveryForm?.city || "",
+        postalCode: destPostalCode,
+        street: destStreet,
+        selected_shipping_options: activeSelectedOptions,
       });
       if (response?.status == 1) {
         if (response?.data?.doorstep_delivery_mode !== undefined) {
@@ -377,6 +434,32 @@ const Checkout = () => {
         dispatch(setCartCheckout({ data: response?.data }));
         dispatch(setCheckoutTotal({ data: response?.data?.total_amount }));
         setCheckoutData(response?.data);
+        const authSellers = response?.data?.delivery_charge?.sellers_info || [];
+        if (Array.isArray(authSellers) && authSellers.length > 0) {
+          setSelectedShippingOptions((prev) => {
+            const next = { ...prev };
+            let changed = false;
+            authSellers.forEach((s) => {
+              if (!s?.seller_id) return;
+              const sid = String(s.seller_id);
+              const opts = Array.isArray(s.available_options) ? s.available_options : [];
+              const cur = next[sid];
+              const stillValid = cur && opts.some(
+                (o) => o.option_key === cur.option_key && (o.rate_id || null) === (cur.rate_id || null)
+              );
+              if (!stillValid && s.selected_option_key) {
+                next[sid] = {
+                  provider: s.shipping_provider,
+                  option_key: s.selected_option_key,
+                  rate_id: s.easypost_rate_id || null,
+                  shipment_id: s.easypost_shipment_id || null,
+                };
+                changed = true;
+              }
+            });
+            return changed ? next : prev;
+          });
+        }
         setCheckOutError(false);
       } else {
         setCheckOutError(true);
@@ -507,6 +590,26 @@ const Checkout = () => {
       handleFilterTimeSlots(initialDate);
     } catch (error) {
       console.log("Error", error);
+    }
+  };
+
+  const handleSelectShippingOption = async (sellerId, option) => {
+    const sid = String(sellerId);
+    const nextOptions = {
+      ...selectedShippingOptions,
+      [sid]: {
+        provider: option.provider,
+        option_key: option.option_key,
+        rate_id: option.rate_id || null,
+        shipment_id: option.shipment_id || null,
+      },
+    };
+    setSelectedShippingOptions(nextOptions);
+    setShippingRatesLoading(true);
+    try {
+      await handleFetchCheckout(nextOptions);
+    } finally {
+      setShippingRatesLoading(false);
     }
   };
 
@@ -1022,6 +1125,7 @@ const Checkout = () => {
         latitude: checkout?.address?.latitude || selectedAddress?.lat || city?.city?.latitude || 45.5017,
         longitude: checkout?.address?.longitude || selectedAddress?.lng || city?.city?.longitude || -73.5673,
         landmark: checkout?.address?.landmark || deliveryForm.apartment || "",
+        selected_shipping_options: selectedShippingOptions,
       });
 
       if (response?.status == 1) {
@@ -1842,6 +1946,145 @@ const Checkout = () => {
                       </div>
                     </div>
                   )}
+
+                  {/* Shipping Method & Multi-Carrier Options */}
+                  {checkout?.orderType === "doorstep" &&
+                    Array.isArray(checkoutData?.delivery_charge?.sellers_info) &&
+                    checkoutData.delivery_charge.sellers_info.some(
+                      (s) => Array.isArray(s.available_options) && s.available_options.length > 0
+                    ) && (
+                      <div className="flex flex-col cardBorder rounded-lg bg-white dark:bg-zinc-900 shadow-sm overflow-hidden mb-5" id="checkout-shipping-options-section">
+                        <div className="flex items-center justify-between backgroundColor py-4 px-4 md:px-5 border-b border-gray-200 dark:border-zinc-700">
+                          <div className="flex items-center gap-3">
+                            <span className="w-7 h-7 rounded-full primaryBackColor text-white flex items-center justify-center font-bold text-sm">
+                              •
+                            </span>
+                            <div>
+                              <h2 className="font-bold text-base md:text-xl text-gray-900 dark:text-gray-100">
+                                {t("shipping_method") || "Mode de livraison"}
+                              </h2>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">
+                                {t("select_shipping_per_vendor") || "Choisissez la livraison locale ou un transporteur pour chaque boutique"}
+                              </p>
+                            </div>
+                          </div>
+                          {shippingRatesLoading && (
+                            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 animate-pulse">
+                              {t("updating_rates") || "Mise à jour des tarifs..."}
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-4 md:p-6 space-y-5">
+                          {checkoutData.delivery_charge.sellers_info.map((sellerInfo) => {
+                            const options = Array.isArray(sellerInfo.available_options) ? sellerInfo.available_options : [];
+                            if (options.length === 0) return null;
+                            const sid = String(sellerInfo.seller_id);
+                            const currentSel = selectedShippingOptions[sid] || {
+                              option_key: sellerInfo.selected_option_key,
+                              rate_id: sellerInfo.easypost_rate_id || null,
+                            };
+                            const rawWeightG =
+                              sellerInfo?.parcel_summary?.billable_weight_grams ??
+                              sellerInfo?.parcel_summary?.actual_weight_grams ??
+                              sellerInfo?.parcel_summary?.weight_grams;
+                            const weightKg = rawWeightG
+                              ? (Number(rawWeightG) / 1000).toFixed(2)
+                              : null;
+
+                            return (
+                              <div key={sid} className="border border-gray-200 dark:border-zinc-700 rounded-lg p-3.5 md:p-4 bg-gray-50/40 dark:bg-zinc-800/30">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                  <div>
+                                    <h3 className="font-semibold text-sm md:text-base text-gray-900 dark:text-gray-100">
+                                      {sellerInfo.seller_name}
+                                    </h3>
+                                    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                      {sellerInfo?.origin_address?.city && (
+                                        <span>
+                                          Expédié depuis {sellerInfo.origin_address.city}
+                                          {sellerInfo.origin_address.state ? `, ${sellerInfo.origin_address.state}` : ""}
+                                        </span>
+                                      )}
+                                      {weightKg && Number(weightKg) > 0 && (
+                                        <span>• Poids estimé : {weightKg} kg</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-200/80 dark:bg-zinc-700 text-gray-700 dark:text-gray-200">
+                                    {setting?.currency || "$"}{Number(sellerInfo.delivery_charge || 0).toFixed(2)}
+                                  </span>
+                                </div>
+
+                                <div className="space-y-2">
+                                  {options.map((opt, idx) => {
+                                    const isSelected =
+                                      currentSel?.option_key === opt.option_key &&
+                                      (currentSel?.rate_id || null) === (opt.rate_id || null);
+                                    const isEasyPost = opt.provider === "easypost";
+                                    const optPrice = Number(opt.price || 0);
+                                    const displayLabel = opt.label || [opt.carrier, opt.service].filter(Boolean).join(" - ");
+
+                                    return (
+                                      <label
+                                        key={`${sid}-${opt.option_key}-${opt.rate_id || idx}`}
+                                        className={`flex items-center justify-between gap-3 p-3 rounded-md border cursor-pointer transition-all ${
+                                          isSelected
+                                            ? "border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/30 ring-1 ring-emerald-600"
+                                            : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-gray-300"
+                                        }`}
+                                      >
+                                        <div className="flex items-start gap-3">
+                                          <input
+                                            type="radio"
+                                            name={`shipping_option_${sid}`}
+                                            checked={isSelected}
+                                            disabled={shippingRatesLoading}
+                                            onChange={() => handleSelectShippingOption(sellerInfo.seller_id, opt)}
+                                            className="mt-1 accent-emerald-600"
+                                          />
+                                          <div>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <span className="font-medium text-sm text-gray-900 dark:text-gray-100">
+                                                {displayLabel}
+                                              </span>
+                                              {isEasyPost ? (
+                                                <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200">
+                                                  Canada-Wide Carrier
+                                                </span>
+                                              ) : (
+                                                <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+                                                  Soukday
+                                                </span>
+                                              )}
+                                            </div>
+                                            {(opt.eta_text || opt.delivery_days > 0) && (
+                                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                                {opt.eta_text || `Est. ${opt.delivery_days} business day(s)`}
+                                              </p>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <span className="font-semibold text-sm whitespace-nowrap text-gray-900 dark:text-gray-100">
+                                          {optPrice === 0
+                                            ? (t("free") || "Gratuit")
+                                            : `${setting?.currency || "$"}${optPrice.toFixed(2)}`}
+                                        </span>
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+
+                                {sellerInfo.easypost_error && (
+                                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-2">
+                                    Note transporteur : {sellerInfo.easypost_error}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                   {/* Payment Method */}
                   <div className="flex flex-col cardBorder rounded-lg bg-white dark:bg-zinc-900 shadow-sm overflow-hidden" id="checkout-payment-section">

@@ -127,7 +127,12 @@ const OrderSummaryCard = ({
           {checkoutData.delivery_charge.sellers_info.map((s, idx) => (
             <div key={idx} className="flex justify-between items-center text-[11px] text-gray-500">
               <span className="truncate pr-2">
-                {s.seller_name} {s.distance ? `(${s.distance})` : ""}
+                {s.seller_name}
+                {s.carrier || s.service
+                  ? ` · ${[s.carrier, s.service].filter(Boolean).join(" - ")}`
+                  : s.distance
+                  ? ` (${s.distance})`
+                  : ""}
               </span>
               <span className="font-medium whitespace-nowrap">
                 {setting?.currency} {Number(s.delivery_charge || 0).toFixed(2)}

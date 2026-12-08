@@ -456,6 +456,9 @@ export const getCart = async ({
   state = "",
   country = "",
   city = "",
+  postalCode = "",
+  street = "",
+  selected_shipping_options = null,
 }) => {
   const params = {
     latitude: latitude,
@@ -467,6 +470,11 @@ export const getCart = async ({
   if (state) params.state = state;
   if (country) params.country = country;
   if (city) params.city = city;
+  if (postalCode) params.postal_code = postalCode;
+  if (street) params.street = street;
+  if (selected_shipping_options && (typeof selected_shipping_options === "string" || Object.keys(selected_shipping_options).length > 0)) {
+    params.selected_shipping_options = typeof selected_shipping_options === "string" ? selected_shipping_options : JSON.stringify(selected_shipping_options);
+  }
   if (promocode_id !== 0) {
     params.promocode_id = promocode_id;
   }
@@ -536,6 +544,9 @@ export const getGuestCart = async ({
   state = "",
   country = "",
   city = "",
+  postalCode = "",
+  street = "",
+  selected_shipping_options = null,
 }) => {
   const params = {
     latitude: latitude,
@@ -546,10 +557,56 @@ export const getGuestCart = async ({
   if (state) params.state = state;
   if (country) params.country = country;
   if (city) params.city = city;
+  if (postalCode) params.postal_code = postalCode;
+  if (street) params.street = street;
+  if (selected_shipping_options && (typeof selected_shipping_options === "string" || Object.keys(selected_shipping_options).length > 0)) {
+    params.selected_shipping_options = typeof selected_shipping_options === "string" ? selected_shipping_options : JSON.stringify(selected_shipping_options);
+  }
   const response = await api.get(
     `${apiEndPoints.getCart}/${apiEndPoints.getGuestCart}`,
     { params, headers: moduleHeader() }
   );
+  return response.data;
+};
+
+export const getShippingRates = async ({
+  latitude,
+  longitude,
+  variant_ids,
+  quantities,
+  state = "",
+  country = "",
+  city = "",
+  postalCode = "",
+  street = "",
+  order_type = "doorstep",
+  selected_shipping_options = null,
+}) => {
+  const payload = {
+    latitude,
+    longitude,
+    order_type,
+  };
+  if (variant_ids) payload.variant_ids = variant_ids;
+  if (quantities) payload.quantities = quantities;
+  if (state) payload.state = state;
+  if (country) payload.country = country;
+  if (city) payload.city = city;
+  if (postalCode) payload.postal_code = postalCode;
+  if (street) payload.street = street;
+  if (selected_shipping_options && (typeof selected_shipping_options === "string" || Object.keys(selected_shipping_options).length > 0)) {
+    payload.selected_shipping_options = typeof selected_shipping_options === "string" ? selected_shipping_options : JSON.stringify(selected_shipping_options);
+  }
+  const response = await api.post(`${apiEndPoints.getShippingRates}`, payload, {
+    headers: moduleHeader(),
+  });
+  return response.data;
+};
+
+export const getOrderTracking = async ({ orderId }) => {
+  const response = await api.get(`${apiEndPoints.getOrderTracking}/${orderId}/tracking`, {
+    headers: moduleHeader(),
+  });
   return response.data;
 };
 
@@ -734,6 +791,7 @@ export const placeOrder = async ({
   latitude,
   longitude,
   landmark,
+  selected_shipping_options = null,
 }) => {
   let finalPaymentMethod = paymentMethod;
   if (paymentMethod == "wallet") {
@@ -770,6 +828,12 @@ export const placeOrder = async ({
   }
   if (promocodeId !== 0) {
     formData.append("promocode_id", promocodeId);
+  }
+  if (selected_shipping_options && (typeof selected_shipping_options === "string" || Object.keys(selected_shipping_options).length > 0)) {
+    formData.append(
+      "selected_shipping_options",
+      typeof selected_shipping_options === "string" ? selected_shipping_options : JSON.stringify(selected_shipping_options)
+    );
   }
   // Grouped prescriptions: each group maps selected cart lines to its image(s).
   if (Array.isArray(prescriptionGroups) && prescriptionGroups.length > 0) {
