@@ -1283,62 +1283,25 @@ const Checkout = () => {
             <div className="w-full">
               <div className="grid grid-cols-12 gap-2 md:gap-6">
                 <div className="col-span-12 md:col-span-8 lg:col-span-9 space-y-6">
-                  {/* Step 1: Delivery Method & Address Section */}
+                  {/* Step 1: Delivery Details & Address Section */}
                   <div id="checkout-delivery-section">
-                    <div className="flex flex-col cardBorder rounded-lg mb-4 backgroundColor p-4 md:p-5 gap-4">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-full primaryBackColor text-white flex items-center justify-center font-bold text-sm">1</span>
-                        <h2 className="font-bold text-base md:text-xl text-gray-900 dark:text-gray-100">
-                          {t("choose_delivery_method")}
-                        </h2>
-                      </div>
-                      <div className="grid grid-cols-1 gap-4">
-                        <div
-                          className="flex flex-col"
-                          onClick={() => handleOptionsClick("doorstep")}
-                        >
-                          <label className="flex items-center gap-3 p-4 border rounded-md cursor-pointer  transition bodyBackgroundColor">
-                            <input
-                              type="radio"
-                              name="delivery"
-                              value="doorstep"
-                              checked={checkout?.orderType == "doorstep"}
-                              className="primaryAccentColor scale-150"
-                              disabled={cart?.doorstep_delivery_mode == 0}
-                              onChange={(e) => handleOrderType(e.target.value)}
-                            />
-                            <div className="flex items-center gap-3">
-                              <div className=" rounded-md  primaryFilledColor addToCartColor p-3 dark:text-black">
-                                <FiTruck size={22} />
-                              </div>
-                              <div>
-                                <p className="font-bold">
-                                  {t("home_delivery")}
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                  {t("get_it_deliverd_to_your_address")}
-                                </p>
-                              </div>
-                            </div>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
                     {checkout?.orderType == "doorstep" ? (
                       <div className="flex flex-col cardBorder rounded-lg mb-4 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
                         <div className="flex justify-between items-center backgroundColor py-4 px-4 md:px-5 border-b border-gray-200 dark:border-zinc-700">
-                          <div>
-                            <span className="font-bold text-base md:text-xl text-gray-900 dark:text-gray-100 block">
-                              {address?.allAddresses?.length > 0 && !isEnteringNewAddress
-                                ? t("choose_delivery_address")
-                                : (t("delivery_details") || "Delivery Details & Address")}
+                          <div className="flex items-center gap-3">
+                            <span className="w-7 h-7 rounded-full primaryBackColor text-white flex items-center justify-center font-bold text-sm">1</span>
+                            <div>
+                              <span className="font-bold text-base md:text-xl text-gray-900 dark:text-gray-100 block">
+                                {address?.allAddresses?.length > 0 && !isEnteringNewAddress
+                                  ? t("choose_delivery_address")
+                                  : (t("delivery_details") || "Delivery Details & Address")}
                             </span>
                             <span className="text-xs text-gray-500 dark:text-gray-400 block mt-0.5">
                               {address?.allAddresses?.length > 0 && !isEnteringNewAddress
                                 ? (t("select_saved_address") || "Select a saved address for your delivery")
                                 : (t("enter_contact_and_address") || "Enter your contact info and delivery address")}
                             </span>
+                            </div>
                           </div>
 
                           {address?.allAddresses?.length > 0 && (
@@ -1947,12 +1910,21 @@ const Checkout = () => {
                     </div>
                   )}
 
-                  {/* Shipping Method & Multi-Carrier Options */}
+                  {/* Shipping Information / Multi-Carrier Selector */}
                   {checkout?.orderType === "doorstep" &&
                     Array.isArray(checkoutData?.delivery_charge?.sellers_info) &&
                     checkoutData.delivery_charge.sellers_info.some(
                       (s) => Array.isArray(s.available_options) && s.available_options.length > 0
-                    ) && (
+                    ) && (() => {
+                      const hasNonRadiusOrMultiOption = checkoutData.delivery_charge.sellers_info.some(
+                        (s) =>
+                          Array.isArray(s.available_options) &&
+                          (s.available_options.length > 1 ||
+                            s.available_options.some(
+                              (o) => o.provider === "easypost" || o.provider === "all_canada" || o.provider === "intl_shipping"
+                            ))
+                      );
+                      return (
                       <div className="flex flex-col cardBorder rounded-lg bg-white dark:bg-zinc-900 shadow-sm overflow-hidden mb-5" id="checkout-shipping-options-section">
                         <div className="flex items-center justify-between backgroundColor py-4 px-4 md:px-5 border-b border-gray-200 dark:border-zinc-700">
                           <div className="flex items-center gap-3">
@@ -1961,22 +1933,26 @@ const Checkout = () => {
                             </span>
                             <div>
                               <h2 className="font-bold text-base md:text-xl text-gray-900 dark:text-gray-100">
-                                {t("shipping_method") && t("shipping_method") !== "shipping_method" ? t("shipping_method") : "Mode de livraison"}
+                                {hasNonRadiusOrMultiOption
+                                  ? (t("shipping_method") && t("shipping_method") !== "shipping_method" ? t("shipping_method") : "Mode de livraison")
+                                  : "Informations de livraison"}
                               </h2>
                               <p className="text-xs text-gray-500 dark:text-gray-400">
-                                {t("select_shipping_per_vendor") && t("select_shipping_per_vendor") !== "select_shipping_per_vendor"
-                                  ? t("select_shipping_per_vendor")
-                                  : "Choisissez la livraison locale (selon la distance) ou un transporteur pour chaque boutique"}
+                                {hasNonRadiusOrMultiOption
+                                  ? (t("select_shipping_per_vendor") && t("select_shipping_per_vendor") !== "select_shipping_per_vendor"
+                                      ? t("select_shipping_per_vendor")
+                                      : "Choisissez la livraison locale (selon la distance) ou un transporteur pour chaque boutique")
+                                  : "Frais calculés automatiquement selon la distance entre chaque boutique et votre adresse"}
                               </p>
                             </div>
                           </div>
                           {shippingRatesLoading && (
-                            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 animate-pulse">
+                            <span className="text-xs font-medium text-[#e06836] dark:text-[#FF7A45] animate-pulse">
                               {t("updating_rates") && t("updating_rates") !== "updating_rates" ? t("updating_rates") : "Mise à jour des tarifs..."}
                             </span>
                           )}
                         </div>
-                        <div className="p-4 md:p-6 space-y-5">
+                        <div className="p-4 md:p-6 space-y-4">
                           {checkoutData.delivery_charge.sellers_info.map((sellerInfo) => {
                             const options = Array.isArray(sellerInfo.available_options) ? sellerInfo.available_options : [];
                             if (options.length === 0) return null;
@@ -1993,8 +1969,50 @@ const Checkout = () => {
                               ? (Number(rawWeightG) / 1000).toFixed(2)
                               : null;
 
+                            if (!hasNonRadiusOrMultiOption) {
+                              return (
+                                <div key={sid} className="rounded-xl p-4 border border-[#F68B62]/60 bg-[#FFF8F5] dark:bg-[#F68B62]/10 shadow-md shadow-[#F68B62]/15">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <h3 className="font-semibold text-sm md:text-base text-gray-900 dark:text-gray-100">
+                                          {sellerInfo.seller_name}
+                                        </h3>
+                                        <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#FCEFEA] text-[#e06836] border border-[#F68B62]/30">
+                                          Livraison Locale
+                                        </span>
+                                      </div>
+                                      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-300 mt-1">
+                                        {sellerInfo?.origin_address?.city && (
+                                          <span>
+                                            Depuis {sellerInfo.origin_address.city}
+                                            {sellerInfo.origin_address.state ? `, ${sellerInfo.origin_address.state}` : ""}
+                                          </span>
+                                        )}
+                                        {sellerInfo?.distance && (
+                                          <span className="font-semibold text-[#e06836] dark:text-[#FF7A45]">
+                                            • Distance : {sellerInfo.distance}
+                                            {sellerInfo?.max_radius_km ? ` (rayon max ${sellerInfo.max_radius_km} km)` : ""}
+                                          </span>
+                                        )}
+                                        {sellerInfo?.duration && <span>• {sellerInfo.duration}</span>}
+                                        {weightKg && Number(weightKg) > 0 && (
+                                          <span>• Poids estimé : {weightKg} kg</span>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <span className="text-sm font-bold px-3 py-1 rounded-full bg-[#FCEFEA] text-[#e06836] border border-[#F68B62]/40 shadow-sm shadow-[#F68B62]/15">
+                                      {Number(sellerInfo.delivery_charge || 0) === 0
+                                        ? (t("free") || "Gratuit")
+                                        : `${setting?.currency || "$"}${Number(sellerInfo.delivery_charge || 0).toFixed(2)}`}
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            }
+
                             return (
-                              <div key={sid} className="border border-gray-200 dark:border-zinc-700 rounded-lg p-3.5 md:p-4 bg-gray-50/40 dark:bg-zinc-800/30">
+                              <div key={sid} className="border border-[#F68B62]/30 dark:border-zinc-700 rounded-xl p-3.5 md:p-4 bg-[#FFF8F5]/50 dark:bg-zinc-800/30 shadow-sm shadow-[#F68B62]/10">
                                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                                   <div>
                                     <h3 className="font-semibold text-sm md:text-base text-gray-900 dark:text-gray-100">
@@ -2008,7 +2026,7 @@ const Checkout = () => {
                                         </span>
                                       )}
                                       {sellerInfo?.distance && (
-                                        <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                        <span className="font-semibold text-[#e06836] dark:text-[#FF7A45]">
                                           • Distance : {sellerInfo.distance}
                                           {sellerInfo?.max_radius_km ? ` (rayon max ${sellerInfo.max_radius_km} km)` : ""}
                                         </span>
@@ -2018,12 +2036,12 @@ const Checkout = () => {
                                       )}
                                     </div>
                                   </div>
-                                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-200/80 dark:bg-zinc-700 text-gray-700 dark:text-gray-200">
+                                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FCEFEA] text-[#e06836] border border-[#F68B62]/30 shadow-xs shadow-[#F68B62]/15">
                                     {setting?.currency || "$"}{Number(sellerInfo.delivery_charge || 0).toFixed(2)}
                                   </span>
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="space-y-2.5">
                                   {options.map((opt, idx) => {
                                     const isSelected =
                                       currentSel?.option_key === opt.option_key &&
@@ -2035,10 +2053,10 @@ const Checkout = () => {
                                     return (
                                       <label
                                         key={`${sid}-${opt.option_key}-${opt.rate_id || idx}`}
-                                        className={`flex items-center justify-between gap-3 p-3 rounded-md border cursor-pointer transition-all ${
+                                        className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                                           isSelected
-                                            ? "border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/30 ring-1 ring-emerald-600"
-                                            : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-gray-300"
+                                            ? "border-[#F68B62] bg-[#FFF8F5] dark:bg-[#F68B62]/10 ring-1 ring-[#F68B62] shadow-md shadow-[#F68B62]/20"
+                                            : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-[#F68B62]/50"
                                         }`}
                                       >
                                         <div className="flex items-start gap-3">
@@ -2048,7 +2066,7 @@ const Checkout = () => {
                                             checked={isSelected}
                                             disabled={shippingRatesLoading}
                                             onChange={() => handleSelectShippingOption(sellerInfo.seller_id, opt)}
-                                            className="mt-1 accent-emerald-600"
+                                            className="mt-1 accent-[#F68B62]"
                                           />
                                           <div>
                                             <div className="flex flex-wrap items-center gap-2">
@@ -2056,11 +2074,11 @@ const Checkout = () => {
                                                 {displayLabel}
                                               </span>
                                               {isEasyPost ? (
-                                                <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200">
-                                                  Canada-Wide Carrier
+                                                <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#FCEFEA] text-[#e06836] border border-[#F68B62]/30">
+                                                  Across Canada
                                                 </span>
                                               ) : (
-                                                <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+                                                <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#FCEFEA] text-[#e06836] border border-[#F68B62]/30">
                                                   Soukday
                                                 </span>
                                               )}
@@ -2094,7 +2112,8 @@ const Checkout = () => {
                           })}
                         </div>
                       </div>
-                    )}
+                      );
+                    })()}
 
                   {/* Payment Method */}
                   <div className="flex flex-col cardBorder rounded-lg bg-white dark:bg-zinc-900 shadow-sm overflow-hidden" id="checkout-payment-section">

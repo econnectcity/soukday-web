@@ -245,7 +245,7 @@ export default function CartDrawer() {
                             <span>Depuis {sellerRate.origin_address.city} •</span>
                           )}
                           {sellerRate?.distance && (
-                            <span className="font-semibold text-emerald-700">
+                            <span className="font-semibold text-[#e06836]">
                               Distance : {sellerRate.distance}
                               {!isEasyPost && sellerRate?.max_radius_km ? ` (rayon max ${sellerRate.max_radius_km} km)` : ''}
                             </span>
