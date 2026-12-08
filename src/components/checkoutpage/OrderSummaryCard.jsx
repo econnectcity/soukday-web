@@ -47,7 +47,7 @@ const OrderSummaryCard = ({
   ]);
 
   return (
-    <div className="w-full mx-auto cardBorder rounded-lg p-6 ">
+    <div className="w-full mx-auto cardBorder rounded-xl p-5 md:p-6 bg-white dark:bg-zinc-900 shadow-md shadow-[#F68B62]/10 border border-[#F68B62]/20">
       <div className="flex justify-between items-center mb-2">
         <span className="font-bold ">{t("sub_total")}</span>
         {checkOutError == false ? (
@@ -125,16 +125,16 @@ const OrderSummaryCard = ({
       {checkOutError == false && checkout?.orderType == "doorstep" && Array.isArray(checkoutData?.delivery_charge?.sellers_info) && checkoutData.delivery_charge.sellers_info.length > 0 && (
         <div className="mb-2 pl-2 border-l-2 border-stone-200 space-y-1">
           {checkoutData.delivery_charge.sellers_info.map((s, idx) => (
-            <div key={idx} className="flex justify-between items-center text-[11px] text-gray-500">
-              <span className="truncate pr-2">
-                {s.seller_name}
-                {s.carrier || s.service
-                  ? ` · ${[s.carrier, s.service].filter(Boolean).join(" - ")}${s.distance ? ` (${s.distance})` : ""}`
-                  : s.distance
-                  ? ` (${s.distance})`
-                  : ""}
-              </span>
-              <span className="font-medium whitespace-nowrap">
+            <div key={idx} className="flex justify-between items-start gap-2 text-[11px] text-gray-500">
+              <div className="min-w-0">
+                <div className="font-medium text-gray-700 dark:text-gray-300 truncate">{s.seller_name}</div>
+                <div className="text-[10px] text-gray-500">
+                  {s.shipping_provider === "easypost" && (s.carrier || s.service)
+                    ? `${[s.carrier, s.service].filter(Boolean).join(" - ")}${s.distance ? ` · ${s.distance}` : ""}`
+                    : `Livraison locale${s.distance ? ` · ${s.distance}` : ""}`}
+                </div>
+              </div>
+              <span className="font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">
                 {setting?.currency} {Number(s.delivery_charge || 0).toFixed(2)}
               </span>
             </div>

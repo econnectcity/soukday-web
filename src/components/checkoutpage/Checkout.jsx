@@ -2152,7 +2152,7 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                <div className="md:col-span-4 lg:col-span-3 col-span-12">
+                <div className="md:col-span-4 lg:col-span-3 col-span-12 md:sticky md:top-24 md:self-start z-10">
                   <OrderSummaryCard
                     step={3}
                     checkoutData={checkoutData}
