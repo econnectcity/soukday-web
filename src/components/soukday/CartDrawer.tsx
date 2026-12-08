@@ -31,8 +31,11 @@ export default function CartDrawer() {
     removeFromCart, 
     cartSubtotal, 
     cartCount,
-    selectedAddress 
+    selectedAddress,
+    setIsAddressModalOpen
   } = useCart();
+
+  const hasAddress = Boolean(selectedAddress && (selectedAddress.lat || selectedAddress.latitude));
 
   const [shippingQuote, setShippingQuote] = React.useState<{
     loading: boolean;
@@ -44,6 +47,11 @@ export default function CartDrawer() {
   React.useEffect(() => {
     if (!isCartOpen || cart.length === 0) return;
 
+    if (!hasAddress) {
+      setShippingQuote({ loading: false, totalDelivery: null, sellersInfo: [], error: null });
+      return;
+    }
+
     const variantIds = cart
       .map((i) => (i.product as any)?.variant_id || (i.product as any)?.variantId || i.product?.id)
       .filter(Boolean)
@@ -51,8 +59,9 @@ export default function CartDrawer() {
     const quantities = cart.map((i) => i.quantity || 1).join(',');
     if (!variantIds) return;
 
-    const lat = Number(selectedAddress?.lat || selectedAddress?.latitude || city?.latitude || 45.5017);
-    const lng = Number(selectedAddress?.lng || selectedAddress?.longitude || city?.longitude || -73.5673);
+    const lat = Number(selectedAddress?.lat || selectedAddress?.latitude);
+    const lng = Number(selectedAddress?.lng || selectedAddress?.longitude);
+    if (!lat || !lng) return;
 
     let active = true;
     setShippingQuote((prev) => ({ ...prev, loading: true, error: null }));
@@ -95,7 +104,7 @@ export default function CartDrawer() {
     return () => {
       active = false;
     };
-  }, [isCartOpen, cart, selectedAddress, city]);
+  }, [isCartOpen, cart, selectedAddress, city, hasAddress]);
 
   // Prevent background body scrolling when drawer is open
   React.useEffect(() => {
@@ -129,10 +138,8 @@ export default function CartDrawer() {
     return acc;
   }, {} as Record<string, typeof cart>);
 
-  const vendorCount = Object.keys(storeGroups).length;
-  const fallbackFee = Math.max(1, vendorCount) * 5.0;
-  const deliveryFee = shippingQuote.totalDelivery !== null ? shippingQuote.totalDelivery : fallbackFee;
-  const grandTotal = cartSubtotal + (cartSubtotal > 0 ? deliveryFee : 0);
+  const deliveryFee = hasAddress && shippingQuote.totalDelivery !== null ? shippingQuote.totalDelivery : 0;
+  const grandTotal = cartSubtotal + (hasAddress && cartSubtotal > 0 && shippingQuote.totalDelivery !== null ? deliveryFee : 0);
 
   return (
     <div 
@@ -238,7 +245,7 @@ export default function CartDrawer() {
                           )}
                         </div>
                       </div>
-                      {sellerRate && (
+                      {hasAddress && sellerRate ? (
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
                           <MapPin className="w-3 h-3 text-[#F68B62] shrink-0" />
                           {sellerRate?.origin_address?.city && (
@@ -252,6 +259,18 @@ export default function CartDrawer() {
                           )}
                           {sellerRate?.duration && <span>• {sellerRate.duration}</span>}
                         </div>
+                      ) : !hasAddress && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsCartOpen(false);
+                            setIsAddressModalOpen(true);
+                          }}
+                          className="flex items-center gap-1 text-[11px] font-semibold text-[#e06836] hover:underline cursor-pointer"
+                        >
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          <span>Saisissez votre adresse pour calculer la distance et la livraison</span>
+                        </button>
                       )}
                     </div>
 
@@ -335,8 +354,21 @@ export default function CartDrawer() {
                 <div className="flex justify-between">
                   <span>Frais de livraison estimés</span>
                   <span className="font-bold text-stone-900">
-                    {shippingQuote.loading ? (
+                    {!hasAddress ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsCartOpen(false);
+                          setIsAddressModalOpen(true);
+                        }}
+                        className="text-[#e06836] font-semibold underline cursor-pointer"
+                      >
+                        Choisir une adresse
+                      </button>
+                    ) : shippingQuote.loading ? (
                       <span className="text-stone-400">Calcul...</span>
+                    ) : shippingQuote.totalDelivery === null ? (
+                      <span className="text-stone-400">Calculés à la caisse</span>
                     ) : deliveryFee === 0 ? (
                       <span className="text-[#FF7A45] font-bold">Gratuite</span>
                     ) : (
