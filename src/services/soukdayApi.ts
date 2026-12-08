@@ -325,7 +325,12 @@ export async function fetchAddressSuggestions(inputQuery: string, lang: string =
     });
     if (!res.ok) return [];
     const json = await res.json();
-    const rows: any[] = Array.isArray(json?.data) ? json.data : [];
+    const rawList = Array.isArray(json?.data?.suggestions)
+      ? json.data.suggestions
+      : Array.isArray(json?.data)
+      ? json.data
+      : [];
+    const rows: any[] = rawList;
     return rows
       .map((row) => {
         const pred = row?.placePrediction || row;

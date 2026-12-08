@@ -254,7 +254,9 @@ export default function AddressModal() {
                   className="w-full px-4 pr-8 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:border-[#F68B62] focus:bg-white text-sm font-semibold text-stone-900 focus:outline-none"
                 />
                 {loadingSuggestions && (
-                  <Loader2 className="w-4 h-4 text-[#F68B62] animate-spin absolute right-2.5 top-1/2 -translate-y-1/2" />
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
+                    <Loader2 className="w-4 h-4 text-[#F68B62] animate-spin" />
+                  </span>
                 )}
               </div>
               <button

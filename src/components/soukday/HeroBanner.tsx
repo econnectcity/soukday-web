@@ -199,7 +199,7 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FCEFEA] via-[#FCEFEA]/35 to-stone-50 pt-10 sm:pt-14 pb-14 sm:pb-20">
+    <section className="relative overflow-x-clip bg-gradient-to-b from-[#FCEFEA] via-[#FCEFEA]/35 to-stone-50 pt-10 sm:pt-14 pb-14 sm:pb-20">
       {/* Decorative background blurs */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F68B62]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-10 w-80 h-80 bg-[#FCEFEA] rounded-full blur-2xl pointer-events-none" />
@@ -253,7 +253,9 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
                     className="w-full pl-11 pr-8 py-3 rounded-xl bg-stone-50 border border-transparent focus:border-[#F68B62] focus:bg-white text-stone-900 font-semibold text-sm placeholder-stone-400 placeholder:normal-case focus:outline-none transition-all"
                   />
                   {loadingSuggestions && (
-                    <Loader2 className="w-4 h-4 text-[#F68B62] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
+                      <Loader2 className="w-4 h-4 text-[#F68B62] animate-spin" />
+                    </span>
                   )}
                 </div>
                 <button
