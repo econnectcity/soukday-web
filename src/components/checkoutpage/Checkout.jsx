@@ -1273,7 +1273,7 @@ const Checkout = () => {
         {paymentLoading ? (
           <CheckoutSkeleton />
         ) : (
-          <div className="flex justify-center flex-col items-center mt-4 sm:mt-6">
+          <div className="flex justify-center flex-col items-center mt-4 sm:mt-6 pb-12 md:pb-16">
             <div className="w-full flex justify-end mb-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#e06836] dark:text-[#FF7A45] bg-[#FFF5EF] dark:bg-[#F68B62]/10 px-3.5 py-1.5 rounded-full border border-[#FF7A45]/30 dark:border-[#F68B62]/30 w-fit">
                 <span>🔒</span>

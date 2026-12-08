@@ -80,26 +80,7 @@ const CheckoutPayment = ({
     }
   }, [checkoutData, setting, checkout?.selectedPaymentMethod]);
 
-  // Function to find the selected method element
-  const scrollToSelectedMethod = () => {
-    if (!methodsContainerRef.current) return;
-    const selectedMethod = methodsContainerRef.current.querySelector(
-      `[data-method="${checkout?.selectedPaymentMethod}"]`
-    );
-    if (selectedMethod) {
-      selectedMethod.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
-    }
-  };
-
-  // Effect to trigger scroll when selected method changes
-  useEffect(() => {
-    if (checkout?.selectedPaymentMethod) {
-      scrollToSelectedMethod();
-    }
-  }, [checkout?.selectedPaymentMethod]);
+  // Auto-scroll disabled so opening checkout keeps the customer at the top of the page.
 
   const handleWalletCheck = async () => {
     if (!checkout?.isWalletChecked) {
@@ -191,14 +172,14 @@ const CheckoutPayment = ({
                   setting?.payment_setting?.cod_payment_method == "1") && (
                   <div
                     data-method="COD"
-                    className={`p-2 flex justify-between items-center cardBorder rounded-sm ${
+                    className={`p-3.5 flex justify-between items-center rounded-xl border cursor-pointer transition-all ${
                       checkout?.selectedPaymentMethod === "COD"
-                        ? "addToCartColor"
-                        : "bodyBackgroundColor"
+                        ? "border-[#F68B62] bg-[#FFF8F5] ring-1 ring-[#F68B62] shadow-md shadow-[#F68B62]/15"
+                        : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-[#F68B62]/50"
                     }`}
                     onClick={()=>{handleSelectedPaymentMethod("COD")}}
                   >
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-3 items-center">
                       <Image
                         src={CashOnDeliveryImage}
                         className="h-8 w-8"
@@ -217,11 +198,11 @@ const CheckoutPayment = ({
                         {t("cash_on_delivery")}
                       </p>
                     </div>
-                    <div>
+                    <div className="flex items-center justify-center">
                       <input
                         type="radio"
                         name="payment_method"
-                        className="h-6 w-6 mt-2 primaryAccentColor"
+                        className="h-4 w-4 accent-[#F68B62] cursor-pointer"
                         onChange={() => handleSelectedPaymentMethod("COD")}
                         checked={checkout?.selectedPaymentMethod === "COD"}
                       />
@@ -232,14 +213,14 @@ const CheckoutPayment = ({
                   <div
                     key={method.key}
                     data-method={method.label}
-                    className={`p-2 flex justify-between items-center cardBorder rounded-sm ${
+                    className={`p-3.5 flex justify-between items-center rounded-xl border cursor-pointer transition-all ${
                       checkout?.selectedPaymentMethod === method.label
-                        ? "addToCartColor"
-                        : "bodyBackgroundColor"
+                        ? "border-[#F68B62] bg-[#FFF8F5] ring-1 ring-[#F68B62] shadow-md shadow-[#F68B62]/15"
+                        : "border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-[#F68B62]/50"
                     }`}
                     onClick={()=>{handleSelectedPaymentMethod(method.label)}}
                   >
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-3 items-center">
                       <Image
                         src={method.image}
                         className="h-8 w-8"
@@ -258,11 +239,11 @@ const CheckoutPayment = ({
                         {t(method.label)}
                       </p>
                     </div>
-                    <div>
+                    <div className="flex items-center justify-center">
                       <input
                         type="radio"
                         name="payment_method"
-                        className="h-6 w-6 mt-2 primaryAccentColor"
+                        className="h-4 w-4 accent-[#F68B62] cursor-pointer"
                         onChange={() =>
                           handleSelectedPaymentMethod(method.label)
                         }
