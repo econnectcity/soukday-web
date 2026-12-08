@@ -13,6 +13,7 @@ import {
   setAllAddresses, 
   setSelectedAddress as setSelectedAddressAction 
 } from '@/redux/slices/addressSlice';
+import { setCity } from '@/redux/slices/citySlice';
 import * as api from '@/api/apiRoutes';
 import { toast } from 'react-toastify';
 
@@ -123,10 +124,24 @@ export function SoukdayCartProvider({ children }) {
     try {
       const savedSession = sessionStorage.getItem('soukday_session_address');
       if (savedSession) {
-        setSessionAddress(JSON.parse(savedSession));
+        const parsed = JSON.parse(savedSession);
+        setSessionAddress(parsed);
+        if (parsed && parsed.lat && parsed.lng) {
+          dispatch(setCity({
+            data: {
+              id: 1,
+              name: parsed.city || 'Montréal',
+              state: parsed.state || 'QC',
+              country: parsed.country || 'CA',
+              formatted_address: parsed.address || '',
+              latitude: String(parsed.lat),
+              longitude: String(parsed.lng),
+            },
+          }));
+        }
       }
     } catch (e) {}
-  }, []);
+  }, [dispatch]);
 
   // 2. When user logs in: fetch saved addresses from account, pick default, and sync
   useEffect(() => {
@@ -384,6 +399,17 @@ export function SoukdayCartProvider({ children }) {
         lng: addr.lng ? parseFloat(addr.lng) : addr.longitude ? parseFloat(addr.longitude) : -73.5673,
       };
       setSessionAddress(formatted);
+      dispatch(setCity({
+        data: {
+          id: 1,
+          name: formatted.city || 'Montréal',
+          state: formatted.state || 'QC',
+          country: formatted.country || 'CA',
+          formatted_address: formatted.address || '',
+          latitude: String(formatted.lat),
+          longitude: String(formatted.lng),
+        },
+      }));
       try {
         sessionStorage.setItem('soukday_session_address', JSON.stringify(formatted));
       } catch (e) {}

@@ -1,12 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useCart } from '@/context/SoukdayCartContext';
 import { POPULAR_LOCATIONS } from '@/data/mockData';
 import { LiveWebSettings } from '@/types';
-import { DEFAULT_LIVE_SETTINGS, geocodeAddressQuery } from '@/services/soukdayApi';
+import {
+  DEFAULT_LIVE_SETTINGS,
+  geocodeAddressQuery,
+  fetchAddressSuggestions,
+  fetchPlaceDetailsById,
+  PlaceSuggestion,
+} from '@/services/soukdayApi';
 import { useTranslation } from '@/utils/translation';
-import { MapPin, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { MapPin, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
 
 interface HeroBannerProps {
   settings?: LiveWebSettings;
@@ -19,14 +25,124 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
   const [successNotice, setSuccessNotice] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
   const [isGeocoding, setIsGeocoding] = useState(false);
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const skipNextFetchRef = useRef(false);
 
   React.useEffect(() => {
-    if (selectedAddress?.postalCode) {
+    if (selectedAddress?.address) {
+      skipNextFetchRef.current = true;
+      setInputVal(selectedAddress.address);
+    } else if (selectedAddress?.postalCode) {
+      skipNextFetchRef.current = true;
       setInputVal(selectedAddress.postalCode);
     } else {
       setInputVal('');
     }
   }, [selectedAddress]);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      return;
+    }
+    const q = inputVal.trim();
+    if (q.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setLoadingSuggestions(true);
+      const apiPlaces = await fetchAddressSuggestions(q, isFrench ? 'fr' : 'en');
+      const localMatches: PlaceSuggestion[] = POPULAR_LOCATIONS.filter(
+        (loc) =>
+          loc.city.toLowerCase().includes(q.toLowerCase()) ||
+          loc.label.toLowerCase().includes(q.toLowerCase()) ||
+          loc.postalCode.replace(/\s+/g, '').toLowerCase().includes(q.replace(/\s+/g, '').toLowerCase())
+      ).map((loc) => ({
+        placeId: `preset:${loc.postalCode}`,
+        mainText: `${loc.label} (${loc.postalCode})`,
+        secondaryText: 'QC, Canada',
+        description: `${loc.city}, QC ${loc.postalCode}`,
+      }));
+
+      const combined = [...apiPlaces];
+      localMatches.forEach((lm) => {
+        if (!combined.some((c) => c.description.toLowerCase() === lm.description.toLowerCase())) {
+          combined.unshift(lm);
+        }
+      });
+
+      setSuggestions(combined.slice(0, 7));
+      setShowSuggestions(combined.length > 0);
+      setLoadingSuggestions(false);
+    }, 280);
+
+    return () => clearTimeout(timer);
+  }, [inputVal, isFrench]);
+
+  const handleSelectSuggestion = async (item: PlaceSuggestion) => {
+    setShowSuggestions(false);
+    setAddressError(null);
+    skipNextFetchRef.current = true;
+    setInputVal(item.description);
+
+    if (item.placeId.startsWith('preset:')) {
+      const code = item.placeId.replace('preset:', '');
+      const matched = POPULAR_LOCATIONS.find((l) => l.postalCode === code);
+      if (matched) {
+        setSelectedAddress({
+          address: `${matched.city}, QC ${matched.postalCode}`,
+          city: matched.city,
+          state: 'QC',
+          country: 'CA',
+          postalCode: matched.postalCode,
+          lat: (matched as any).lat || 45.5017,
+          lng: (matched as any).lng || -73.5673,
+        });
+        setSuccessNotice(true);
+        setTimeout(() => setSuccessNotice(false), 2500);
+        return;
+      }
+    }
+
+    setIsGeocoding(true);
+    const geo = await fetchPlaceDetailsById(item.placeId, isFrench ? 'fr' : 'en');
+    setIsGeocoding(false);
+
+    if (!geo) {
+      setAddressError(isFrench ? 'Impossible de charger les coordonnées de cette adresse.' : 'Could not load coordinates for this address.');
+      return;
+    }
+
+    setSelectedAddress({
+      address: geo.formattedAddress || item.description,
+      city: geo.city || item.mainText,
+      state: geo.state || '',
+      country: geo.country || 'CA',
+      postalCode: geo.postalCode || '',
+      lat: geo.lat,
+      lng: geo.lng,
+      latitude: geo.lat,
+      longitude: geo.lng,
+    });
+    setSuccessNotice(true);
+    setTimeout(() => setSuccessNotice(false), 2500);
+  };
 
   const handleApplyAddress = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -121,17 +237,24 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
             </p>
 
             {/* Address / Postal Code Form */}
-            <div className="bg-white p-2.5 sm:p-3 rounded-2xl shadow-xl shadow-[#F68B62]/10 border border-stone-200/80 max-w-xl">
+            <div ref={containerRef} className="relative bg-white p-2.5 sm:p-3 rounded-2xl shadow-xl shadow-[#F68B62]/10 border border-stone-200/80 max-w-xl">
               <form onSubmit={handleApplyAddress} className="flex flex-col sm:flex-row items-center gap-2">
                 <div className="relative flex-1 w-full">
                   <MapPin className="w-5 h-5 text-[#F68B62] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={inputVal}
+                    onFocus={() => {
+                      if (suggestions.length > 0) setShowSuggestions(true);
+                    }}
                     onChange={(e) => setInputVal(e.target.value)}
+                    autoComplete="off"
                     placeholder={isFrench ? "Saisissez votre adresse" : "Enter your address"}
-                    className="w-full pl-11 pr-4 py-3 rounded-xl bg-stone-50 border border-transparent focus:border-[#F68B62] focus:bg-white text-stone-900 font-semibold text-sm placeholder-stone-400 placeholder:normal-case focus:outline-none transition-all"
+                    className="w-full pl-11 pr-8 py-3 rounded-xl bg-stone-50 border border-transparent focus:border-[#F68B62] focus:bg-white text-stone-900 font-semibold text-sm placeholder-stone-400 placeholder:normal-case focus:outline-none transition-all"
                   />
+                  {loadingSuggestions && (
+                    <Loader2 className="w-4 h-4 text-[#F68B62] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+                  )}
                 </div>
                 <button
                   type="submit"
@@ -142,6 +265,28 @@ export default function HeroBanner({ settings = DEFAULT_LIVE_SETTINGS }: HeroBan
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                 </button>
               </form>
+
+              {/* Autocomplete Suggestions Dropdown */}
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden z-50 max-h-72 overflow-y-auto">
+                  {suggestions.map((item) => (
+                    <button
+                      key={item.placeId}
+                      type="button"
+                      onClick={() => handleSelectSuggestion(item)}
+                      className="w-full px-4 py-3 text-left hover:bg-[#FCEFEA]/60 flex items-start gap-3 border-b border-stone-100 last:border-b-0 transition-colors cursor-pointer"
+                    >
+                      <MapPin className="w-4 h-4 text-[#F68B62] mt-0.5 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-stone-900 truncate">{item.mainText}</div>
+                        {item.secondaryText && (
+                          <div className="text-xs text-stone-500 truncate">{item.secondaryText}</div>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
               {addressError && (
                 <p className="text-xs font-semibold text-red-600 px-2 pt-2">{addressError}</p>
               )}

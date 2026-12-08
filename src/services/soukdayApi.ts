@@ -232,10 +232,25 @@ export function formatProductUnitAndWeight(name: string, rawUnit?: any, measurem
   };
 }
 
-export async function fetchLiveCategories(lang: string = 'fr'): Promise<Category[]> {
+export async function fetchLiveCategories(
+  lang: string = 'fr',
+  lat?: number,
+  lng?: number,
+  options?: LiveLocationOptions
+): Promise<Category[]> {
   const isFr = (lang || 'fr').toLowerCase() === 'fr';
   try {
-    const res = await fetch(`${API_BASE_URL}/customer/categories?lang=${lang}`, {
+    const params = new URLSearchParams({ lang });
+    if (options?.filterDeliverable && lat !== undefined && lng !== undefined) {
+      params.set('filter_deliverable', '1');
+      params.set('latitude', String(lat));
+      params.set('longitude', String(lng));
+      if (options.city) params.set('city', options.city);
+      if (options.state) params.set('state', options.state);
+      if (options.country) params.set('country', options.country);
+    }
+
+    const res = await fetch(`${API_BASE_URL}/customer/categories?${params.toString()}`, {
       headers: {
         'Accept': 'application/json',
         'x-access-key': ACCESS_KEY,
@@ -246,35 +261,131 @@ export async function fetchLiveCategories(lang: string = 'fr'): Promise<Category
     });
     if (!res.ok) throw new Error('Failed to fetch categories');
     const json = await res.json();
-    if (json.status === 1 && Array.isArray(json.data) && json.data.length > 0) {
-      return json.data.map((item: any) => {
-        const resolved = resolveImageUrl(item.image_url || item.image || item.web_image);
-        const validImg = resolved && resolved.trim() !== '' ? resolved : getCategoryImage(item.slug);
-        const rawName = item.translations?.name || item.name || (item.slug ? item.slug.replace(/-/g, ' ') : `Catégorie ${item.id}`);
-        const categoryName = getTranslatedCategoryName({ ...item, name: rawName }, isFr);
-        return {
-          id: item.id,
-          name: categoryName,
-          slug: item.slug || `cat-${item.id}`,
-          subtitle: item.translations?.subtitle || item.subtitle || '',
-          icon: getCategoryIcon(item.slug),
-          image: validImg,
-          subcategories: (item.all_active_childs || []).map((sub: any) => ({
-            id: sub.id,
-            name: getTranslatedCategoryName(sub, isFr),
-            slug: sub.slug,
-            subtitle: sub.translations?.subtitle || '',
-          })),
-        };
-      });
+    if (json.status === 1 && Array.isArray(json.data)) {
+      if (json.data.length === 0 && options?.filterDeliverable) {
+        return [];
+      }
+      if (json.data.length > 0) {
+        return json.data.map((item: any) => {
+          const resolved = resolveImageUrl(item.image_url || item.image || item.web_image);
+          const validImg = resolved && resolved.trim() !== '' ? resolved : getCategoryImage(item.slug);
+          const rawName = item.translations?.name || item.name || (item.slug ? item.slug.replace(/-/g, ' ') : `Catégorie ${item.id}`);
+          const categoryName = getTranslatedCategoryName({ ...item, name: rawName }, isFr);
+          return {
+            id: item.id,
+            name: categoryName,
+            slug: item.slug || `cat-${item.id}`,
+            subtitle: item.translations?.subtitle || item.subtitle || '',
+            icon: getCategoryIcon(item.slug),
+            image: validImg,
+            subcategories: (item.all_active_childs || []).map((sub: any) => ({
+              id: sub.id,
+              name: getTranslatedCategoryName(sub, isFr),
+              slug: sub.slug,
+              subtitle: sub.translations?.subtitle || '',
+            })),
+          };
+        });
+      }
     }
   } catch (err) {
     console.error('Error fetching categories from API:', err);
+  }
+  if (options?.filterDeliverable) {
+    return [];
   }
   return DEFAULT_CATEGORIES.map((c) => ({
     ...c,
     name: getTranslatedCategoryName(c, isFr),
   }));
+}
+
+export interface PlaceSuggestion {
+  placeId: string;
+  mainText: string;
+  secondaryText: string;
+  description: string;
+}
+
+export async function fetchAddressSuggestions(inputQuery: string, lang: string = 'fr'): Promise<PlaceSuggestion[]> {
+  const clean = inputQuery.trim();
+  if (clean.length < 2) return [];
+  try {
+    const params = new URLSearchParams({
+      input: clean,
+      source: 'web',
+      language: lang === 'en' ? 'en' : 'fr',
+      components: 'country:ca',
+    });
+    const res = await fetch(`${API_BASE_URL}/customer/google_places_autocomplete?${params.toString()}`, {
+      headers: {
+        'Accept': 'application/json',
+        'x-access-key': ACCESS_KEY,
+      },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const rows: any[] = Array.isArray(json?.data) ? json.data : [];
+    return rows
+      .map((row) => {
+        const pred = row?.placePrediction || row;
+        const placeId = pred?.placeId || pred?.place_id || '';
+        const mainText = pred?.structuredFormat?.mainText?.text || pred?.text?.text || '';
+        const secondaryText = pred?.structuredFormat?.secondaryText?.text || '';
+        const description = pred?.text?.text || [mainText, secondaryText].filter(Boolean).join(', ');
+        if (!placeId || !description) return null;
+        return { placeId, mainText: mainText || description, secondaryText, description };
+      })
+      .filter(Boolean) as PlaceSuggestion[];
+  } catch (err) {
+    console.warn('Autocomplete lookup failed:', err);
+    return [];
+  }
+}
+
+export async function fetchPlaceDetailsById(placeId: string, lang: string = 'fr'): Promise<GeocodedLocationResult | null> {
+  if (!placeId) return null;
+  try {
+    const params = new URLSearchParams({
+      place_id: placeId,
+      source: 'web',
+      language: lang === 'en' ? 'en' : 'fr',
+    });
+    const res = await fetch(`${API_BASE_URL}/customer/google_places_details?${params.toString()}`, {
+      headers: {
+        'Accept': 'application/json',
+        'x-access-key': ACCESS_KEY,
+      },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const d = json?.data;
+    const lat = Number(d?.location?.latitude);
+    const lng = Number(d?.location?.longitude);
+    if (!d || Number.isNaN(lat) || Number.isNaN(lng)) return null;
+
+    const comps: any[] = Array.isArray(d.addressComponents) ? d.addressComponents : [];
+    const pick = (type: string, preferShort = false) => {
+      const hit = comps.find((c) => Array.isArray(c.types) && c.types.includes(type));
+      if (!hit) return '';
+      return preferShort
+        ? (hit.shortText || hit.short_name || hit.longText || hit.long_name || '')
+        : (hit.longText || hit.long_name || hit.shortText || hit.short_name || '');
+    };
+
+    return {
+      lat,
+      lng,
+      formattedAddress: d.formattedAddress || '',
+      city: pick('locality') || pick('sublocality') || pick('administrative_area_level_2') || '',
+      state: pick('administrative_area_level_1', true) || '',
+      country: pick('country', true) || 'CA',
+      postalCode: pick('postal_code') || '',
+    };
+  } catch (err) {
+    console.warn('Place details lookup failed:', err);
+    return null;
+  }
 }
 
 export interface GeocodedLocationResult {

@@ -90,7 +90,7 @@ export default function SoukdayHomepage() {
           : { filterDeliverable: false };
 
         const [liveCats, liveStores, liveProds, liveSoukdayProds, liveSettings] = await Promise.all([
-          fetchLiveCategories(currentLang),
+          fetchLiveCategories(currentLang, lat, lng, locOptions),
           fetchLiveSellers(lat, lng, locOptions),
           fetchLiveProducts(lat, lng, locOptions),
           fetchLiveSoukdayProducts(currentLang),
@@ -98,7 +98,11 @@ export default function SoukdayHomepage() {
         ]);
 
         if (isMounted) {
-          if (liveCats && liveCats.length > 0) setCategories(liveCats);
+          if (hasAddressFilter) {
+            setCategories(Array.isArray(liveCats) ? liveCats : []);
+          } else if (liveCats && liveCats.length > 0) {
+            setCategories(liveCats);
+          }
           if (Array.isArray(liveStores)) setStores(liveStores);
           if (Array.isArray(liveProds)) setProducts(liveProds);
           if (liveSoukdayProds && liveSoukdayProds.length > 0) {
@@ -134,7 +138,7 @@ export default function SoukdayHomepage() {
       <HeroBanner settings={webSettings || DEFAULT_LIVE_SETTINGS} />
 
       {/* 2. Product Categories (Live from Admin API) - White BG */}
-      <CategorySlider categories={categories} />
+      <CategorySlider categories={categories} hasSelectedAddress={Boolean(selectedAddress)} />
 
       {/* 3. Butchers Delivering to You (Vos boucheries halal à proximité - White BG) */}
       <ButcherSection stores={stores} settings={webSettings || DEFAULT_LIVE_SETTINGS} hasSelectedAddress={Boolean(selectedAddress)} />

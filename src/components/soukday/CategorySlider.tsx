@@ -11,15 +11,20 @@ import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
 interface CategorySliderProps {
   categories?: Category[];
+  hasSelectedAddress?: boolean;
 }
 
-export default function CategorySlider({ categories = [] }: CategorySliderProps) {
+export default function CategorySlider({ categories = [], hasSelectedAddress = false }: CategorySliderProps) {
   const router = useRouter();
   const { selectedCategory, setSelectedCategory } = useCart();
   const { isFrench } = useTranslation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const displayCategories = (categories && categories.length > 0) ? categories : DEFAULT_CATEGORIES;
+  const displayCategories = (categories && categories.length > 0)
+    ? categories
+    : hasSelectedAddress
+    ? []
+    : DEFAULT_CATEGORIES;
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
@@ -54,6 +59,16 @@ export default function CategorySlider({ categories = [] }: CategorySliderProps)
           </p>
         </div>
 
+        {displayCategories.length === 0 ? (
+          <div className="text-center py-6 px-4 rounded-2xl bg-stone-50 border border-stone-200 max-w-xl mx-auto">
+            <p className="text-sm font-semibold text-stone-600">
+              {isFrench
+                ? "Aucune catégorie disponible en livraison à cette adresse pour le moment."
+                : "No deliverable categories available for this address yet."}
+            </p>
+          </div>
+        ) : (
+        <>
         {/* Horizontal Swipeable Track */}
         <div
           ref={scrollContainerRef}
@@ -146,6 +161,8 @@ export default function CategorySlider({ categories = [] }: CategorySliderProps)
             <ChevronRight className="w-5 h-5 text-white" />
           </button>
         </div>
+        </>
+        )}
 
       </div>
     </section>
