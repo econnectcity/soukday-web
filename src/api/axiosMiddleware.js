@@ -2,13 +2,11 @@ import axios from "axios";
 import { store } from "@/redux/store";
 import { logoutAuth } from "@/redux/slices/userSlice";
 
-const access_key_param = "x-access-key";
-const access_key = "903361";
-
-const url = process.env.NEXT_PUBLIC_API_URL;
-const subUrl = process.env.NEXT_PUBLIC_API_SUBURL;
+const url = process.env.NEXT_PUBLIC_API_URL || "/_s";
+const subUrl = process.env.NEXT_PUBLIC_API_SUBURL || "";
 const api = axios.create({
-  baseURL: `${url}${subUrl}/`,
+  baseURL: `${url}${subUrl}/`.replace(/\/+$/, "/"),
+  withCredentials: true,
 });
 
 const getStoredToken = async () => {
@@ -36,7 +34,6 @@ api.interceptors.request.use(
       } else {
         delete config.headers["Content-Type"];
       }
-      config.headers["x-access-key"] = access_key;
       config.headers["Content-Language"] = language?.code;
       return config;
     } catch (error) {

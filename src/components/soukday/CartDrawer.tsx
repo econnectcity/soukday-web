@@ -67,47 +67,50 @@ export default function CartDrawer() {
     let active = true;
     setShippingQuote((prev) => ({ ...prev, loading: true, error: null }));
 
-    api.getShippingRates({
-      latitude: lat,
-      longitude: lng,
-      variant_ids: variantIds,
-      quantities,
-      city: selectedAddress?.city || city?.name || '',
-      state: selectedAddress?.state || city?.state || '',
-      country: selectedAddress?.country || city?.country || 'CA',
-      postalCode: selectedAddress?.postalCode || '',
-      street: selectedAddress?.street || selectedAddress?.address || '',
-      order_type: 'doorstep',
-    })
-      .then((res) => {
-        if (!active) return;
-        if (res?.status == 1 && res?.data) {
-          const sellersList = Array.isArray(res.data.sellers_info) ? res.data.sellers_info : [];
-          const hasUndeliv = Boolean(res.data.has_undeliverable_items) || sellersList.some((s: any) => Number(s?.is_deliverable) === 0);
-          setShippingQuote({
-            loading: false,
-            totalDelivery: hasUndeliv ? null : Number(res.data.total_delivery_charge ?? 0),
-            sellersInfo: sellersList,
-            hasUndeliverable: hasUndeliv,
-            error: hasUndeliv ? (res.data.undeliverable_items?.[0]?.reason || sellersList.find((s: any) => Number(s?.is_deliverable) === 0)?.not_deliverable_reason || null) : null,
-          });
-        } else {
-          setShippingQuote({
-            loading: false,
-            totalDelivery: null,
-            sellersInfo: [],
-            hasUndeliverable: false,
-            error: res?.message || null,
-          });
-        }
+    const timer = setTimeout(() => {
+      api.getShippingRates({
+        latitude: lat,
+        longitude: lng,
+        variant_ids: variantIds,
+        quantities,
+        city: selectedAddress?.city || city?.name || '',
+        state: selectedAddress?.state || city?.state || '',
+        country: selectedAddress?.country || city?.country || 'CA',
+        postalCode: selectedAddress?.postalCode || '',
+        street: selectedAddress?.street || selectedAddress?.address || '',
+        order_type: 'doorstep',
       })
-      .catch(() => {
-        if (!active) return;
-        setShippingQuote((prev) => ({ ...prev, loading: false }));
-      });
+        .then((res) => {
+          if (!active) return;
+          if (res?.status == 1 && res?.data) {
+            const sellersList = Array.isArray(res.data.sellers_info) ? res.data.sellers_info : [];
+            const hasUndeliv = Boolean(res.data.has_undeliverable_items) || sellersList.some((s: any) => Number(s?.is_deliverable) === 0);
+            setShippingQuote({
+              loading: false,
+              totalDelivery: hasUndeliv ? null : Number(res.data.total_delivery_charge ?? 0),
+              sellersInfo: sellersList,
+              hasUndeliverable: hasUndeliv,
+              error: hasUndeliv ? (res.data.undeliverable_items?.[0]?.reason || sellersList.find((s: any) => Number(s?.is_deliverable) === 0)?.not_deliverable_reason || null) : null,
+            });
+          } else {
+            setShippingQuote({
+              loading: false,
+              totalDelivery: null,
+              sellersInfo: [],
+              hasUndeliverable: false,
+              error: res?.message || null,
+            });
+          }
+        })
+        .catch(() => {
+          if (!active) return;
+          setShippingQuote((prev) => ({ ...prev, loading: false }));
+        });
+    }, 300);
 
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [isCartOpen, cart, selectedAddress, city, hasAddress]);
 

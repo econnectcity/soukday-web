@@ -5,7 +5,7 @@ import { slugFromModuleId } from "@/utils/moduleSlug";
 import { formatPriceDisplay } from "@/lib/utils";
 import * as api from "@/api/apiRoutes";
 import { useDispatch, useSelector } from "react-redux";
-import { useQuery, QueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import {
   FaLink,
@@ -121,7 +121,7 @@ const ProductDetail = ({ slug: propSlug }) => {
 
 
   const ratingsCount = 10;
-  const queryClient = new QueryClient();
+  const queryClient = useQueryClient();
 
   const handleAddRecentlyViewedProduct = async (product) => {
     try {

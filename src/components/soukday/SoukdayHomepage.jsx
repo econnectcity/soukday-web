@@ -14,10 +14,6 @@ import PopularProductsSection from './PopularProductsSection';
 import {
   fetchLiveCategories,
   fetchLiveSellers,
-  fetchLiveProducts,
-  fetchLiveSoukdayProducts,
-  fetchLiveWebSettings,
-  isDedicatedSoukdayProduct,
 } from '@/services/soukdayApi';
 import { DEFAULT_LIVE_SETTINGS, DEFAULT_CATEGORIES } from '@/data/mockData';
 
@@ -28,8 +24,6 @@ export default function SoukdayHomepage() {
 
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES || []);
   const [stores, setStores] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [soukdayProducts, setSoukdayProducts] = useState([]);
   const [webSettings, setWebSettings] = useState(DEFAULT_LIVE_SETTINGS || {});
   const [loading, setLoading] = useState(true);
 
@@ -89,12 +83,9 @@ export default function SoukdayHomepage() {
             }
           : { filterDeliverable: false };
 
-        const [liveCats, liveStores, liveProds, liveSoukdayProds, liveSettings] = await Promise.all([
+        const [liveCats, liveStores] = await Promise.all([
           fetchLiveCategories(currentLang, lat, lng, locOptions),
           fetchLiveSellers(lat, lng, locOptions),
-          fetchLiveProducts(lat, lng, locOptions),
-          fetchLiveSoukdayProducts(currentLang),
-          fetchLiveWebSettings(),
         ]);
 
         if (isMounted) {
@@ -104,19 +95,6 @@ export default function SoukdayHomepage() {
             setCategories(liveCats);
           }
           if (Array.isArray(liveStores)) setStores(liveStores);
-          if (Array.isArray(liveProds)) setProducts(liveProds);
-          if (liveSoukdayProds && liveSoukdayProds.length > 0) {
-            setSoukdayProducts(liveSoukdayProds.filter(isDedicatedSoukdayProduct));
-          } else if (liveProds && liveProds.length > 0) {
-            const adminOnly = liveProds.filter(isDedicatedSoukdayProduct);
-            setSoukdayProducts(adminOnly);
-          }
-          if (liveSettings) {
-            setWebSettings((prev) => ({
-              ...(prev || DEFAULT_LIVE_SETTINGS || {}),
-              ...liveSettings,
-            }));
-          }
           setLoading(false);
         }
       } catch (err) {

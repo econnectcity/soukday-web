@@ -222,16 +222,6 @@ export default function Footer() {
                     Espace Livreur
                   </a>
                 </li>
-                <li>
-                  <a 
-                    href="https://admin.soukday.ca/#/login"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-white transition-colors"
-                  >
-                    Portail Administration
-                  </a>
-                </li>
               </ul>
             </div>
 

@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { isEmptyHtml } from "@/lib/utils";
 import { t } from "@/utils/translation";
 import NoInfoData from "../common/NoInfoData";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 const AboutUs = () => {
   const setting = useSelector((state) => state?.Setting?.setting);
@@ -20,7 +21,7 @@ const AboutUs = () => {
             <div
               className=" flex flex-col gap-4 rounded p-4 items-center backgroundColor infoContent "
               dangerouslySetInnerHTML={{
-                __html: setting?.about_us,
+                __html: sanitizeHtml(setting?.about_us),
               }}
             />
           </div>

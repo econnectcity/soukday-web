@@ -68,13 +68,34 @@ const Layout = ({ children, hideHeader = false, hideFooter = false }) => {
   }, [language?.type, language?.code]);
 
   useEffect(() => {
-    fetchModules();
-    fetchSetting();
-    fetchPaymentSetting();
-    if (!availableLanguages?.length) {
-      fetchLanguage();
+    // Enforce Grocery-only platform scope cleanly without blocking startup on /modules
+    if (String(activeModuleId) !== "1") {
+      dispatch(setModules({ data: [{ id: 1, slug: "grocery", name: "Épicerie" }] }));
+      dispatch(setActiveModule({ data: 1 }));
+    }
+    if (typeof window !== "undefined") {
+      if (!window.__sdSettingFetched) {
+        window.__sdSettingFetched = true;
+        fetchSetting();
+      }
+      if (!availableLanguages?.length && !window.__sdLangFetched) {
+        window.__sdLangFetched = true;
+        fetchLanguage();
+      }
     }
   }, []);
+
+  useEffect(() => {
+    const p = router?.pathname || "";
+    if (
+      typeof window !== "undefined" &&
+      !window.__sdPaymentFetched &&
+      (p.startsWith("/checkout") || p.startsWith("/profile"))
+    ) {
+      window.__sdPaymentFetched = true;
+      fetchPaymentSetting();
+    }
+  }, [router?.pathname]);
 
   const fetchModules = async () => {
     try {

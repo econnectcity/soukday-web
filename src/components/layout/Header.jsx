@@ -10,7 +10,6 @@ import { useCart } from '@/context/SoukdayCartContext';
 import { useTranslation } from '@/utils/translation';
 import { useLocalizedRouter } from '@/utils/localizedNav';
 import * as api from '@/api/apiRoutes';
-import { PRODUCTS, STORES } from '@/data/mockData';
 import { formatPriceDisplay } from '@/lib/utils';
 import { 
   MapPin, 

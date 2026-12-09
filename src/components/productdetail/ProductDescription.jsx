@@ -9,6 +9,7 @@ import RatingLightBox from "./RatingLightBox";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { isRtl } from "@/lib/utils";
 import { useSelector } from "react-redux";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 const ProductDescription = ({ product, ratingData }) => {
   const rtl = isRtl();
@@ -106,7 +107,7 @@ const ProductDescription = ({ product, ratingData }) => {
               <div className="p-4">
                 <div
                   className="overflow-x-auto md:overflow-hidden api-html-content"
-                  dangerouslySetInnerHTML={{ __html: product?.translations?.description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(product?.translations?.description) }}
                 />
               </div>
             ) : (

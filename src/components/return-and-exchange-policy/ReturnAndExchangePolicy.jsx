@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { isEmptyHtml } from '@/lib/utils'
 import { t } from '@/utils/translation'
 import NoInfoData from '../common/NoInfoData'
+import { sanitizeHtml } from '@/utils/sanitizeHtml'
 
 const ReturnAndExchangePolicy = () => {
     const setting = useSelector((state) => state?.Setting?.setting);
@@ -19,7 +20,7 @@ const ReturnAndExchangePolicy = () => {
                     <div
                         className='flex flex-col gap-4 rounded p-4 items-start [&_ul]:list-disc [&_ul]:pl-5 backgroundColor infoContent [&_a]:text-[revert] [&_a]:underline md:p-7'
                         dangerouslySetInnerHTML={{
-                            __html: setting?.returns_and_exchanges_policy,
+                            __html: sanitizeHtml(setting?.returns_and_exchanges_policy),
                         }}
                     />
                 </div>

@@ -18,6 +18,7 @@ import {
   WhatsappIcon,
 } from "react-share";
 import { usePathname } from "next/navigation";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 const BlogDetail = () => {
   const router = useRouter();
@@ -115,7 +116,7 @@ const BlogDetail = () => {
         <div className="my-12">
           <div
             className="container  !text-start px-2 md:px-0 api-html-content"
-            dangerouslySetInnerHTML={{ __html: blog?.translations?.description }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog?.translations?.description) }}
           ></div>
           {tags.length > 0 && (
             <div className="container">

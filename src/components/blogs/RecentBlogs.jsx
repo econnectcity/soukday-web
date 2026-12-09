@@ -2,6 +2,7 @@ import React from "react";
 import { t } from "@/utils/translation";
 import ImageWithPlaceholder from "../image-with-placeholder/ImageWithPlaceholder";
 import { useRouter } from "next/navigation";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 const RecentBlogs = ({ mostViewedBlogs }) => {
   const router = useRouter();
@@ -34,7 +35,7 @@ const RecentBlogs = ({ mostViewedBlogs }) => {
                 <h2
                   className="font-bold !text-sm blog-card-description line-clamp-2 md:line-clamp-2 lg:line-clamp-2 md:!text-base [&_*]:!text-inherit [&_*]:!font-inherit [&_*]:!text-sm [&_*]:md:!text-base"
                   dangerouslySetInnerHTML={{
-                    __html: blog?.translations?.description,
+                    __html: sanitizeHtml(blog?.translations?.description),
                   }}
                 ></h2>
               </div>

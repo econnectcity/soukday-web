@@ -110,7 +110,9 @@ const MetaData = ({
       {structuredData && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: structuredData }}
+          dangerouslySetInnerHTML={{
+            __html: String(structuredData).replace(/</g, "\\u003c"),
+          }}
           key="structured-data"
         />
       )}

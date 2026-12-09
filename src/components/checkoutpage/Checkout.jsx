@@ -138,7 +138,10 @@ const Checkout = () => {
   }, [cart?.cart, checkout?.address, cart?.cartProducts]);
 
   useEffect(() => {
-    handleFetchCheckout();
+    const timer = setTimeout(() => {
+      handleFetchCheckout();
+    }, 250);
+    return () => clearTimeout(timer);
   }, [
     cart?.cart,
     cart?.promo_code,

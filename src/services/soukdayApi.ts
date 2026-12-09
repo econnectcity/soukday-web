@@ -102,16 +102,8 @@ export function isDedicatedSoukdayProduct(product: any): boolean {
   return true;
 }
 
-const getApiBaseUrl = () => {
-  const envUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (envUrl && !envUrl.includes('127.0.0.1') && !envUrl.includes('localhost') && envUrl.startsWith('http')) {
-    return envUrl;
-  }
-  return 'https://admin.soukday.ca';
-};
-
-const API_BASE_URL = getApiBaseUrl();
-const ACCESS_KEY = '903361';
+const GATEWAY_BASE = '/_s';
+const STORAGE_BASE_URL = process.env.NEXT_PUBLIC_STORAGE_URL || 'https://admin.soukday.ca';
 
 function parseLocalized(val: any): string {
   if (!val) return '';
@@ -140,7 +132,7 @@ function resolveImageUrl(url?: string): string {
   }
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
   const clean = url.startsWith('/') ? url : `/${url}`;
-  return `${API_BASE_URL}${clean}`;
+  return `${STORAGE_BASE_URL}${clean}`;
 }
 
 export function getCategoryIcon(slug: string): string {
@@ -250,10 +242,10 @@ export async function fetchLiveCategories(
       if (options.country) params.set('country', options.country);
     }
 
-    const res = await fetch(`${API_BASE_URL}/customer/categories?${params.toString()}`, {
+    const res = await fetch(`${GATEWAY_BASE}/categories?${params.toString()}`, {
+      credentials: 'same-origin',
       headers: {
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
         'Content-Language': lang,
         'lang': lang,
         'X-Module-Id': '1',
@@ -317,10 +309,10 @@ export async function fetchAddressSuggestions(inputQuery: string, lang: string =
       language: lang === 'en' ? 'en' : 'fr',
       components: 'country:ca',
     });
-    const res = await fetch(`${API_BASE_URL}/customer/google_places_autocomplete?${params.toString()}`, {
+    const res = await fetch(`${GATEWAY_BASE}/google_places_autocomplete?${params.toString()}`, {
+      credentials: 'same-origin',
       headers: {
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
       },
     });
     if (!res.ok) return [];
@@ -356,10 +348,10 @@ export async function fetchPlaceDetailsById(placeId: string, lang: string = 'fr'
       source: 'web',
       language: lang === 'en' ? 'en' : 'fr',
     });
-    const res = await fetch(`${API_BASE_URL}/customer/google_places_details?${params.toString()}`, {
+    const res = await fetch(`${GATEWAY_BASE}/google_places_details?${params.toString()}`, {
+      credentials: 'same-origin',
       headers: {
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
       },
     });
     if (!res.ok) return null;
@@ -408,11 +400,11 @@ export async function geocodeAddressQuery(addressQuery: string): Promise<Geocode
   if (!clean) return null;
   try {
     const res = await fetch(
-      `${API_BASE_URL}/customer/google_maps_geocoding?address=${encodeURIComponent(clean)}&source=web`,
+      `${GATEWAY_BASE}/google_maps_geocoding?address=${encodeURIComponent(clean)}&source=web`,
       {
+        credentials: 'same-origin',
         headers: {
           'Accept': 'application/json',
-          'x-access-key': ACCESS_KEY,
         },
       }
     );
@@ -469,10 +461,10 @@ export async function fetchLiveSellers(
     if (options?.country) params.set('country', options.country);
     if (options?.city) params.set('city', options.city);
 
-    const res = await fetch(`${API_BASE_URL}/customer/sellers?${params.toString()}`, {
+    const res = await fetch(`${GATEWAY_BASE}/sellers?${params.toString()}`, {
+      credentials: 'same-origin',
       headers: {
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
       },
     });
     if (!res.ok) throw new Error('Failed to fetch sellers');
@@ -569,12 +561,12 @@ export async function fetchLiveProducts(
     if (options?.country) payload.country = options.country;
     if (options?.city) payload.city = options.city;
 
-    const res = await fetch(`${API_BASE_URL}/customer/products`, {
+    const res = await fetch(`${GATEWAY_BASE}/products`, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
       },
       body: JSON.stringify(payload),
     });
@@ -624,12 +616,12 @@ export async function fetchLiveProducts(
 
 export async function fetchLiveSoukdayProducts(lang: string = 'fr'): Promise<Product[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}/customer/products`, {
+    const res = await fetch(`${GATEWAY_BASE}/products`, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
         'Content-Language': lang,
         'lang': lang,
         'X-Module-Id': '1',
@@ -686,10 +678,10 @@ export async function fetchLiveSoukdayProducts(lang: string = 'fr'): Promise<Pro
 
 export async function fetchLiveWebSettings(): Promise<LiveWebSettings> {
   try {
-    const res = await fetch(`${API_BASE_URL}/customer/settings?is_web_setting=1`, {
+    const res = await fetch(`${GATEWAY_BASE}/settings?is_web_setting=1`, {
+      credentials: 'same-origin',
       headers: {
         'Accept': 'application/json',
-        'x-access-key': ACCESS_KEY,
       },
     });
     if (!res.ok) throw new Error('Failed to fetch web settings');

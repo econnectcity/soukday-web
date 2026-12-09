@@ -40,6 +40,7 @@
     "firebase": "11.1.0",
     "fs-extra": "^11.3.5",
     "globby": "^14.1.0",
+    "isomorphic-dompurify": "^4.10.0",
     "lodash": "^4.17.21",
     "lottie-react": "^2.4.0",
     "lucide-react": "^0.461.0",

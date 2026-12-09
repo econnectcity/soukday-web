@@ -8,7 +8,7 @@ const Country = ({ country, bgColor }) => {
                 style={bgColor ? { backgroundColor: bgColor } : undefined}
             >
                 <ImageWithPlaceholder
-                    src={`${process.env.NEXT_PUBLIC_API_URL}/storage/${country.logo}`}
+                    src={`${process.env.NEXT_PUBLIC_STORAGE_URL || "https://admin.soukday.ca"}/storage/${country.logo}`}
                     alt={country?.translations?.name ?? country?.name}
                     width={200}
                     height={200}

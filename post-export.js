@@ -63,6 +63,9 @@ const htaccessContent = `<IfModule mod_rewrite.c>
   RewriteCond %{HTTPS} !=on
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Same-origin API gateway
+  RewriteRule ^_s/(.*)$ /gw.php?p=$1 [QSA,L]
+
   # Never rewrite static assets
   RewriteRule ^next-assets/ - [L]
   RewriteRule ^favicon\\.ico - [L]
@@ -119,6 +122,10 @@ const htaccessContent = `<IfModule mod_rewrite.c>
 </IfModule>
 
 <IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=()"
   <FilesMatch "\.(html|htm)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
@@ -126,6 +133,12 @@ const htaccessContent = `<IfModule mod_rewrite.c>
   </FilesMatch>
 </IfModule>
 `;
+
+const gatewaySrc = path.join(__dirname, 'scripts', 'gateway.php');
+if (fs.existsSync(gatewaySrc)) {
+  fs.copyFileSync(gatewaySrc, path.join(outDir, 'gw.php'));
+  console.log('Copied scripts/gateway.php -> out/gw.php');
+}
 
 fs.writeFileSync(path.join(outDir, '.htaccess'), htaccessContent, 'utf8');
 console.log('Static export post-processing complete and .htaccess created!');
