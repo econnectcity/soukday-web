@@ -109,10 +109,10 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
         }
       }
     }
-    if (setting?.phone_login == 1) {
-      setInputType("number");
-    } else if (setting?.email_login == 1) {
+    if (setting?.email_login == 1) {
       setInputType("email");
+    } else if (setting?.phone_login == 1) {
+      setInputType("number");
     }
   }, [showLogin]);
 

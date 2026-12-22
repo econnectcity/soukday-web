@@ -14,23 +14,9 @@ import { toast } from "react-toastify";
 import { useLocalizedRouter } from "@/utils/localizedNav";
 import { addUserBalance } from "@/redux/slices/userSlice";
 import { CiWallet } from "react-icons/ci";
-let PaystackPop;
-
-if (typeof window !== "undefined") {
-  import("@paystack/inline-js").then((module) => {
-    PaystackPop = module.default;
-  });
-}
 // payment SVGS
-import CashfreeImage from "@/assets/payment_methods_svgs/ic_cashfree.svg";
-import RazorpayImage from "@/assets/payment_methods_svgs/ic_razorpay.svg";
 import PaypalImage from "@/assets/payment_methods_svgs/ic_paypal.svg";
-import PaystackImage from "@/assets/payment_methods_svgs/ic_paystack.svg";
 import StriperImage from "@/assets/payment_methods_svgs/ic_stripe.svg";
-import MidtransImage from "@/assets/payment_methods_svgs/Midtrans.svg";
-import PhonePeImage from "@/assets/payment_methods_svgs/Phonepe.svg";
-import PaytabsImage from "@/assets/payment_methods_svgs/ic_paytabs.svg";
-import DpoImage from "@/assets/payment_methods_svgs/ic_dpo_full.svg";
 // import StripeModal from "@/components/checkoutpage/StripeModal";
 import dynamic from "next/dynamic";
 
@@ -267,7 +253,7 @@ const WalletBalanceModal = ({
       const options = {
         key: key,
         amount: convertedAmount,
-        currency: "INR",
+        currency: "CAD",
         name: user?.user?.name,
         description: setting?.setting?.app_name,
         image: setting?.setting?.web_settings.web_logo,

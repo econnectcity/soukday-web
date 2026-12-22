@@ -832,7 +832,7 @@ const Checkout = () => {
       const options = {
         key: key,
         amount: convertedAmount,
-        currency: "INR",
+        currency: "CAD",
         name: user?.user?.name,
         description: setting?.setting?.app_name,
         image: setting?.setting?.web_settings.web_logo,
