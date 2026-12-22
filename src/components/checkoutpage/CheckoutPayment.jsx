@@ -11,26 +11,12 @@ import {
 } from "@/redux/slices/checkoutSlice";
 
 import CashOnDeliveryImage from "@/assets/payment_methods_svgs/ic_cod.svg";
-import CashfreeImage from "@/assets/payment_methods_svgs/ic_cashfree.svg";
-import RazorpayImage from "@/assets/payment_methods_svgs/ic_razorpay.svg";
 import PaypalImage from "@/assets/payment_methods_svgs/ic_paypal.svg";
-import PaystackImage from "@/assets/payment_methods_svgs/ic_paystack.svg";
 import StriperImage from "@/assets/payment_methods_svgs/ic_stripe.svg";
-import MidtransImage from "@/assets/payment_methods_svgs/Midtrans.svg";
-import PhonePeImage from "@/assets/payment_methods_svgs/Phonepe.svg";
-import PaytabsImage from "@/assets/payment_methods_svgs/ic_paytabs.svg";
-import DpoImage from "@/assets/payment_methods_svgs/ic_dpo_full.svg";
 
 const paymentMethodsConfig = [
-  { key: "razorpay_payment_method", label: "razorpay", image: RazorpayImage },
   { key: "paypal_payment_method", label: "paypal", image: PaypalImage },
-  { key: "paystack_payment_method", label: "paystack", image: PaystackImage },
   { key: "stripe_payment_method", label: "stripe", image: StriperImage },
-  { key: "cashfree_payment_method", label: "cashfree", image: CashfreeImage },
-  { key: "midtrans_payment_method", label: "midtrans", image: MidtransImage },
-  { key: "phonepay_payment_method", label: "phonepe", image: PhonePeImage },
-  { key: "paytabs_payment_method", label: "paytabs", image: PaytabsImage },
-  { key: "dpo_payment_method", label: "dpo", image: DpoImage },
 ];
 
 const CheckoutPayment = ({

@@ -85,7 +85,7 @@ const Register = ({
       : value;
     setPhoneNumber(`+${value}`);
     setPhoneNumberWithoutCountryCode(phoneWithoutDialCode);
-    // Store WITHOUT "+" so `+${countryCode}` in API calls = "+91"
+    // Store WITHOUT "+" so `+${countryCode}` in API calls = "+1"
     setCountryCode(data?.dialCode || "");
   };
 

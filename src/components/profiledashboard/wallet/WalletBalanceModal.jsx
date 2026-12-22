@@ -40,15 +40,8 @@ const StripeModal = dynamic(() => import("@/components/checkoutpage/StripeModal"
 import { setPhonePeCheckoutDetails } from "@/redux/slices/checkoutSlice";
 
 const paymentMethodsConfig = [
-  { key: "razorpay_payment_method", label: "razorpay", image: RazorpayImage },
   { key: "paypal_payment_method", label: "paypal", image: PaypalImage },
-  { key: "paystack_payment_method", label: "paystack", image: PaystackImage },
   { key: "stripe_payment_method", label: "stripe", image: StriperImage },
-  { key: "cashfree_payment_method", label: "cashfree", image: CashfreeImage },
-  { key: "midtrans_payment_method", label: "midtrans", image: MidtransImage },
-  { key: "phonepay_payment_method", label: "phonepe", image: PhonePeImage },
-  { key: "paytabs_payment_method", label: "paytabs", image: PaytabsImage },
-  { key: "dpo_payment_method", label: "dpo", image: DpoImage },
 ];
 
 const WalletBalanceModal = ({

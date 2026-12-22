@@ -100,10 +100,10 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
       if (process.env.NEXT_PUBLIC_DEMO_MODE == "true") {
         setInputType("number");
         dispatch(setAuthType({ data: "number" }));
-        setPhoneNumber(`+919876543210`);
+        setPhoneNumber(`+15145550199`);
         const dialCode = setting?.country_code || process.env.NEXT_PUBLIC_COUNTRY_DIAL_CODE;
         setCountryCode(dialCode);
-        setPhoneNumberWithoutCountryCode("9876543210");
+        setPhoneNumberWithoutCountryCode("5145550199");
         if (inputType != "email") {
           setOtp("123456");
         }
