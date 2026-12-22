@@ -705,7 +705,7 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
       ) : null}
       <form onSubmit={handlePhoneLogin} className="space-y-3.5">
         <div className="flex flex-col gap-3.5">
-          <div className="w-full rounded-xl focus-within:ring-2 focus-within:ring-[#F28B5F]/40">
+          <div className="soukday-phone-pill w-full rounded-xl focus-within:ring-2 focus-within:ring-[#F28B5F]/40">
             <PhoneInput
               inputStyle={{
                 direction: language?.type,

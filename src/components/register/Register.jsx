@@ -511,7 +511,7 @@ const Register = ({
 
               {/* Phone */}
               <div>
-                <div className={`rounded-xl overflow-hidden ${error && errorType == "phone" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
+                <div className={`soukday-phone-pill rounded-xl overflow-hidden ${error && errorType == "phone" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
                   <PhoneInput
                     inputStyle={{
                       direction: language?.type,
