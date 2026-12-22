@@ -1006,3 +1006,22 @@ input[type=number] {
 .animate-marquee-rtl:hover {
   animation-play-state: paused;
 }
+
+.soukday-phone-pill .react-tel-input .form-control,
+.soukday-phone-pill .react-tel-input .flag-dropdown,
+.soukday-phone-pill .react-tel-input .flag-dropdown.open .selected-flag,
+.soukday-phone-pill .react-tel-input .selected-flag:hover,
+.soukday-phone-pill .react-tel-input .selected-flag:focus {
+  background-color: #F1F3F5 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.soukday-phone-pill .react-tel-input .form-control {
+  height: 48px !important;
+  border-radius: 12px !important;
+  font-size: 15px !important;
+  width: 100% !important;
+}
+.soukday-phone-pill .react-tel-input .flag-dropdown {
+  border-radius: 12px 0 0 12px !important;
+}
