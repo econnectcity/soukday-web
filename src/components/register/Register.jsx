@@ -3,8 +3,12 @@ import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import { t } from "@/utils/translation";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { RiCloseFill, RiCameraLine } from "react-icons/ri"; // Added RiCameraLine
+import Image from "next/image";
+import GoogleLogo from "@/assets/googleLogin.svg";
+import { LocalizedLink } from "@/utils/localizedNav";
+import { FaEye, FaEyeSlash, FaRegEnvelope, FaLock, FaRegUser } from "react-icons/fa";
+import { FiPhone, FiArrowLeft } from "react-icons/fi";
+import { RiCameraLine } from "react-icons/ri";
 import * as api from "@/api/apiRoutes";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,8 +23,10 @@ const Register = ({
   email,
   setEmail,
   inputType,
+  setInputType,
   setTimer,
   setShowLogin,
+  onGoogleLogin,
 }) => {
   const dispatch = useDispatch();
   const fileInputRef = useRef(null); // Ref for image input
@@ -349,6 +355,19 @@ const Register = ({
     setProfileImage(null);
   };
 
+  const isFrench = (language?.code || language?.short_code || "fr")
+    .toString()
+    .toLowerCase()
+    .startsWith("fr");
+  const activeTab = inputType === "number" ? "number" : "email";
+  const switchTab = (tab) => {
+    setError("");
+    setErrorType("");
+    if (setInputType) {
+      setInputType(tab);
+    }
+  };
+
   return (
     <Dialog 
       open={showRegister}
@@ -356,35 +375,73 @@ const Register = ({
         if (!open) handleCloseRegister();
       }}
     >
-      <DialogContent className="overflow-y-auto max-h-[90%]">
-        <DialogHeader className="flex justify-between flex-row items-center">
-          <div className="">
-            <h1 className="text-3xl font-bold">{t("register")}</h1>
-          </div>
-          <div className="closeButtonBg rounded-full p-[8px] gap-[4px] cursor-pointer">
-            <RiCloseFill size={22} onClick={handleCloseRegister} />
-          </div>
+      <DialogContent className="overflow-y-auto overflow-x-hidden max-h-[92vh] max-w-[440px] rounded-3xl p-6 sm:p-7 bg-white border-0 shadow-2xl">
+        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+          <button
+            type="button"
+            onClick={handleCloseRegister}
+            aria-label="Back"
+            className="h-10 w-10 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
+          >
+            <FiArrowLeft size={20} />
+          </button>
         </DialogHeader>
         <div>
-          <div className="flex flex-col">
-            <h5 className="text-[34px] font-bold textColor">{t("welcome")}</h5>
-            <span className="textColor text-xs">{t("signupMessage")}</span>
+          <div className="mt-2 mb-4 flex flex-col">
+            <h5 className="text-[32px] font-bold text-[#111827] leading-tight">
+              {isFrench ? "S’inscrire" : t("register")}
+            </h5>
+            <span className="text-[#6B7280] text-[14px] mt-1.5">
+              {isFrench
+                ? "Veuillez saisir une adresse courriel ou un numéro de téléphone valide pour vous inscrire."
+                : t("signupMessage")}
+            </span>
           </div>
+
+          {/* Segmented Pill Toggle: Courriel / Téléphone */}
+          {!isPhoneOtp && (
+            <div className="bg-[#F1F3F5] p-1 rounded-xl grid grid-cols-2 gap-1 mb-4">
+              <button
+                type="button"
+                onClick={() => switchTab("email")}
+                className={`h-10 rounded-lg text-[14px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  activeTab === "email"
+                    ? "bg-[#EE7E52] text-white shadow-sm"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                <FaRegEnvelope size={14} />
+                <span>{isFrench ? "Courriel" : "Email"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchTab("number")}
+                className={`h-10 rounded-lg text-[14px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  activeTab === "number"
+                    ? "bg-[#EE7E52] text-white shadow-sm"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                <FiPhone size={14} />
+                <span>{isFrench ? "Téléphone" : "Phone"}</span>
+              </button>
+            </div>
+          )}
 
           {/* Profile Image Preview & Input (only show on registration step, not OTP step) */}
           {!isPhoneOtp && (
-            <div className="flex flex-col items-center mt-6">
+            <div className="flex flex-col items-center my-3">
               <div
-                className="relative w-24 h-24 rounded-full overflow-hidden cardBorder cursor-pointer flex items-center justify-center bg-gray-50 group"
+                className="relative w-16 h-16 rounded-full overflow-hidden border border-gray-200 cursor-pointer flex items-center justify-center bg-[#F1F3F5] group"
                 onClick={() => fileInputRef.current.click()}
               >
                 {imagePreview ? (
                   <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                 ) : (
-                  <RiCameraLine size={30} className="text-gray-400" />
+                  <RiCameraLine size={22} className="text-[#6B7280]" />
                 )}
-                <div className="absolute bottom-0 w-full bg-black/40 py-1 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="text-[10px] text-white font-medium">{t("edit")}</span>
+                <div className="absolute bottom-0 w-full bg-black/40 py-0.5 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="text-[9px] text-white font-medium">{t("edit")}</span>
                 </div>
               </div>
               <input
@@ -398,139 +455,165 @@ const Register = ({
           )}
 
           {isPhoneOtp ? (
-            <div className="flex flex-col gap-1 mt-8">
-              <span className="font-bold text-base">
+            <div className="flex flex-col gap-2 mt-4">
+              <span className="font-semibold text-sm text-[#111827]">
                 {t("otp")}
                 <span className="text-red-500">*</span>
               </span>
-              <div className="">
-                <input
-                  type="text"
-                  className="py-2 px-4 cardBorder outline-none rounded-sm w-full"
-                  placeholder={t("otpPlaceholder")}
-                  value={otp}
-                  onChange={handleOtpChange}
-                  pattern="[0-9]*"
-                  inputMode="numeric"
-                  maxLength="6"
-                />
-              </div>
+              <input
+                type="text"
+                className="h-12 px-4 bg-[#F1F3F5] border-0 outline-none rounded-xl w-full focus:ring-2 focus:ring-[#EE7E52]/40"
+                placeholder={t("otpPlaceholder")}
+                value={otp}
+                onChange={handleOtpChange}
+                pattern="[0-9]*"
+                inputMode="numeric"
+                maxLength="6"
+              />
             </div>
           ) : (
-            <div className="mt-4 flex flex-col gap-2">
-              <div className="flex flex-col gap-1">
-                <span className="font-bold text-base">
-                  {t("name")}
-                  <span className="text-red-500">*</span>
-                </span>
-                <input
-                  type="text"
-                  className="py-2 px-4 cardBorder outline-none rounded-sm"
-                  placeholder={t("please_enter_name")}
-                  value={name}
-                  onChange={handleUsernameChange}
-                />
+            <div className="mt-2 flex flex-col gap-3">
+              {/* Name */}
+              <div>
+                <div className={`relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 ${error && errorType == "name" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
+                  <FaRegUser className="text-[#6B7280] mr-3 shrink-0" size={14} />
+                  <input
+                    type="text"
+                    className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+                    placeholder={isFrench ? "Nom complet" : t("please_enter_name")}
+                    value={name}
+                    onChange={handleUsernameChange}
+                  />
+                </div>
                 {error && errorType == "name" && (
-                  <span className="text-xs text-red-500">{error}</span>
+                  <span className="text-xs text-red-500 mt-1 block">{error}</span>
                 )}
               </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-bold text-base">
-                  {t("email")}
-                  {inputType == "email" && <span className="text-red-500">*</span>}
-                </span>
-                <input
-                  type="text"
-                  className="py-2 px-4 cardBorder outline-none rounded-sm"
-                  placeholder={t("please_enter_email")}
-                  value={email}
-                  onChange={handleEmailChange}
-                />
-                {error && errorType == "email" && (
-                  <span className="text-xs text-red-500">{error}</span>
+
+              {/* Email */}
+              {activeTab === "email" && (
+                <div>
+                  <div className={`relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 ${error && errorType == "email" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
+                    <FaRegEnvelope className="text-[#6B7280] mr-3 shrink-0" size={15} />
+                    <input
+                      type="email"
+                      className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+                      placeholder={isFrench ? "Courriel" : t("please_enter_email")}
+                      value={email}
+                      onChange={handleEmailChange}
+                    />
+                  </div>
+                  {error && errorType == "email" && (
+                    <span className="text-xs text-red-500 mt-1 block">{error}</span>
+                  )}
+                </div>
+              )}
+
+              {/* Phone */}
+              <div>
+                <div className={`rounded-xl px-3 py-1 flex items-center bg-white border ${error && errorType == "phone" ? "border-red-500" : "border-gray-200 bg-[#F1F3F5]"}`}>
+                  <PhoneInput
+                    inputStyle={{
+                      direction: language?.type,
+                      width: "100%",
+                      background: "transparent",
+                      border: "none",
+                      height: "40px",
+                      fontSize: "15px",
+                      boxShadow: "none",
+                    }}
+                    buttonStyle={{
+                      background: "transparent",
+                      border: "none",
+                    }}
+                    country={setting?.nation_code?.toLowerCase() || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY_CODE}
+                    value={phoneNumber}
+                    onChange={(phone, data) => handlePhoneNumberChange(phone, data)}
+                    onCountryChange={(code) => setCountryCode(code)}
+                    className="w-full"
+                  />
+                </div>
+                {error && errorType == "phone" && (
+                  <span className="text-xs text-red-500 mt-1 block">{isFrench ? "Saisissez un numéro de téléphone valide." : error}</span>
                 )}
               </div>
-              <div className="flex flex-col gap-1 pl-0">
-                <span className="font-bold text-base">
-                  {t("mobileNumber")}
-                  {inputType == "number" && <span className="text-red-500">*</span>}
-                </span>
-                <PhoneInput
-                  inputStyle={{ direction: language?.type }}
-                  country={setting?.nation_code?.toLowerCase() || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY_CODE}
-                  value={phoneNumber}
-                  onChange={(phone, data) => handlePhoneNumberChange(phone, data)}
-                  onCountryChange={(code) => setCountryCode(code)}
-                  className="w-full "
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-bold text-base">
-                  {t("password")}
-                  <span className="text-red-500">*</span>
-                </span>
-                <div className="relative w-full ">
+
+              {/* Password */}
+              <div>
+                <div className={`relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 ${error && errorType == "password" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
+                  <FaLock className="text-[#6B7280] mr-3 shrink-0" size={14} />
                   <input
                     type={showPassword ? "text" : "password"}
-                    className="py-2 px-4 cardBorder outline-none rounded-sm w-full"
-                    placeholder={t("please_enter_password")}
+                    className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+                    placeholder={isFrench ? "Mot de passe" : t("please_enter_password")}
                     value={password}
                     onChange={handlePasswordChange}
                   />
-                  <span className="absolute right-3 top-3 cursor-pointer" onClick={handleShowPassword}>
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
-                  </span>
+                  <button
+                    type="button"
+                    className="text-[#6B7280] hover:text-[#111827] ml-2"
+                    onClick={handleShowPassword}
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                  </button>
                 </div>
                 {error && errorType == "password" && (
-                  <span className="text-xs text-red-500">{error}</span>
+                  <span className="text-xs text-red-500 mt-1 block">{error}</span>
                 )}
               </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-bold text-base">
-                  {t("confirmPassword")}
-                  <span className="text-red-500">*</span>
-                </span>
-                <div className="relative w-full ">
+
+              {/* Confirm Password */}
+              <div>
+                <div className={`relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 ${error && errorType == "confirmpassword" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
+                  <FaLock className="text-[#6B7280] mr-3 shrink-0" size={14} />
                   <input
                     type={showConfirmPass ? "text" : "password"}
-                    className="py-2 px-4 cardBorder outline-none rounded-sm w-full"
-                    placeholder={t("please_enter_confirm_password")}
+                    className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+                    placeholder={isFrench ? "Confirmer le mot de passe" : t("please_enter_confirm_password")}
                     value={confirmPassword}
                     onChange={handleConfirmPasswordChange}
                   />
-                  <span className="absolute right-3 top-3 cursor-pointer" onClick={handleShowConfirmPassword}>
-                    {showConfirmPass ? <FaEyeSlash /> : <FaEye />}
-                  </span>
+                  <button
+                    type="button"
+                    className="text-[#6B7280] hover:text-[#111827] ml-2"
+                    onClick={handleShowConfirmPassword}
+                    aria-label="Toggle confirm password visibility"
+                  >
+                    {showConfirmPass ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                  </button>
                 </div>
                 {error && errorType == "confirmpassword" && (
-                  <span className="text-xs text-red-500">{error}</span>
+                  <span className="text-xs text-red-500 mt-1 block">{error}</span>
                 )}
               </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-bold text-base">{t("friend_code")}</span>
+
+              {/* Referral Code (optional) */}
+              <div className="relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 focus-within:ring-2 focus-within:ring-[#EE7E52]/40">
                 <input
                   type="text"
-                  className="py-2 px-4 cardBorder outline-none rounded-sm disabled:text-gray-400"
-                  placeholder={t("friend_code")}
-                  value={friendCode}
+                  className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+                  placeholder={isFrench ? "Code de parrainage (optionnel)" : t("friend_code")}
+                  value={friendCode || ""}
                   onChange={handleFriendCodeChange}
                 />
               </div>
             </div>
           )}
 
-          <div className="mt-4 flex flex-col justify-center text-center gap-3">
+          <div className="mt-5 flex flex-col justify-center text-center gap-3">
             <button
               onClick={isPhoneOtp ? handleMobileRegister : handleUserRegister}
-              className="bg-[#29363F] py-2 px-4 text-white text-center rounded-sm text-xl font-normal"
+              className="w-full h-12 bg-[#EE7E52] hover:bg-[#E06D40] px-4 text-white text-center rounded-xl text-[16px] font-semibold transition-colors disabled:opacity-60"
               disabled={isLoading}
             >
-              {isLoading ? t("loading") : isPhoneOtp ? t("register") : t("verify")}
+              {isLoading ? t("loading") : isPhoneOtp ? t("register") : isFrench ? "Continuer" : t("verify")}
             </button>
-            <span className="text-base font-medium">
-              {t("alreadyHaveAnAccount")}{" "}
-              <span
-                className="primaryColor underline ml-[2px] cursor-pointer"
+            <p className="text-sm text-[#111827]">
+              {isFrench ? "Vous avez déjà un compte ? " : `${t("alreadyHaveAnAccount")} `}
+              <button
+                type="button"
+                className="text-[#EE7E52] font-semibold underline hover:text-[#E06D40] cursor-pointer"
                 onClick={() => {
                   setShowRegister(false);
                   if (setShowLogin) {
@@ -538,16 +621,64 @@ const Register = ({
                   }
                 }}
               >
-                {t("signIn")}
-              </span>
-            </span>
+                {isFrench ? "Se connecter" : t("signIn")}
+              </button>
+            </p>
           </div>
 
-          <div className="py-6 flex items-center justify-center">
-            <p className=" text-center text-sm">
-              {t("agreement_updated_message")}{" "}
-              {setting?.web_setting?.site_title} {t("terms_of_service")}{" "}
-              {t("and")} {t("privacy_policy")}
+          {!isPhoneOtp && setting?.google_login == 1 && onGoogleLogin && (
+            <>
+              <div className="flex items-center my-4 gap-3">
+                <hr className="flex-grow border-t border-gray-200" />
+                <span className="text-[#4B5563] text-sm font-medium whitespace-nowrap">
+                  {isFrench ? "OU" : t("or")}
+                </span>
+                <hr className="flex-grow border-t border-gray-200" />
+              </div>
+              <button
+                type="button"
+                onClick={onGoogleLogin}
+                className="w-full h-11 border border-gray-200 bg-white hover:bg-gray-50 px-4 rounded-xl gap-2.5 flex items-center justify-center text-[15px] font-medium text-[#111827] transition-colors shadow-sm"
+              >
+                <Image
+                  src={GoogleLogo}
+                  alt="Google logo"
+                  height={20}
+                  width={20}
+                  className="h-[20px] w-[20px] object-contain"
+                />
+                <span>Google</span>
+              </button>
+            </>
+          )}
+
+          <div className="mt-4 text-center">
+            <button
+              type="button"
+              onClick={handleCloseRegister}
+              className="text-[#EE7E52] hover:text-[#E06D40] text-[15px] font-medium cursor-pointer"
+            >
+              {isFrench ? "Ignorer pour l’instant" : "Skip for now"}
+            </button>
+          </div>
+
+          <div className="pt-4 pb-1 flex items-center justify-center">
+            <p className="text-center text-xs leading-5 text-[#6B7280] max-w-[340px]">
+              {isFrench ? "En continuant, vous acceptez nos " : "By continuing, you agree to our "}
+              <LocalizedLink
+                href="/terms-and-conditions"
+                className="text-[#EE7E52] font-medium hover:underline"
+              >
+                {isFrench ? "conditions d'utilisation" : t("terms_of_service")}
+              </LocalizedLink>{" "}
+              {isFrench ? "et notre " : `${t("and")} `}
+              <LocalizedLink
+                href="/privacy-policy"
+                className="text-[#EE7E52] font-medium hover:underline"
+              >
+                {isFrench ? "politique de confidentialité" : t("privacy_policy")}
+              </LocalizedLink>
+              .
             </p>
           </div>
         </div>

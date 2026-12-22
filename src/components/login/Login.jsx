@@ -23,8 +23,8 @@ import {
   setAuthType,
   setCurrentUser,
 } from "@/redux/slices/userSlice";
-import { FaRegEye, FaRegEyeSlash, FaRegEnvelope } from "react-icons/fa";
-import { FiPhone } from "react-icons/fi";
+import { FaRegEye, FaRegEyeSlash, FaRegEnvelope, FaLock } from "react-icons/fa";
+import { FiPhone, FiArrowLeft } from "react-icons/fi";
 import { toast } from "react-toastify";
 import {
   signInWithPhoneNumber,
@@ -685,72 +685,111 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
     }
   };
 
+  const isEmailFormReady = Boolean(email?.trim() && password);
+  const isPhoneFormReady = Boolean(
+    phoneNumber &&
+      phoneNumber.replace(/\s+/g, "").length > (countryCode?.length || 0) + 1 &&
+      (setting?.phone_auth_password == 1 ? Boolean(phonePassword) : true)
+  );
+  const isFrench = (language?.code || language?.short_code || "fr")
+    .toString()
+    .toLowerCase()
+    .startsWith("fr");
+
   const renderPhoneInput = () => (
     <>
       {error ? (
         <p className="text-center text-xs text-red-500 my-2 font-semibold">
           {error}
         </p>
-      ) : (
-        <></>
-      )}
-      <form onSubmit={handlePhoneLogin}>
-        <div className="flex flex-col gap-4">
-          <PhoneInput
-            inputStyle={{ direction: language?.type }}
-            country={defaultCountry}
-            value={phoneNumber}
-            onChange={(phone, data) => handlePhoneNoChange(phone, data)}
-            onCountryChange={(code) => setCountryCode(code)}
-            inputProps={{
-              name: "phone",
-              required: true,
-              autoFocus: true,
-            }}
-          />
+      ) : null}
+      <form onSubmit={handlePhoneLogin} className="space-y-3.5">
+        <div className="flex flex-col gap-3.5">
+          <div className="bg-[#F1F3F5] rounded-xl px-3 py-1.5 flex items-center">
+            <PhoneInput
+              inputStyle={{
+                direction: language?.type,
+                width: "100%",
+                background: "transparent",
+                border: "none",
+                height: "40px",
+                fontSize: "15px",
+                boxShadow: "none",
+              }}
+              buttonStyle={{
+                background: "transparent",
+                border: "none",
+              }}
+              containerClass="w-full"
+              country={defaultCountry}
+              value={phoneNumber}
+              onChange={(phone, data) => handlePhoneNoChange(phone, data)}
+              onCountryChange={(code) => setCountryCode(code)}
+              inputProps={{
+                name: "phone",
+                required: true,
+                autoFocus: true,
+              }}
+            />
+          </div>
           {setting?.phone_auth_password == 1 && (
-            <form className="flex flex-col relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={phonePassword}
-                onChange={(e) => setPhonePassword(e.target.value)}
-                className="border-[#CACACA] border-[1px] py-2 px-4 rounded-sm w-full "
-                placeholder={t("passwordMessage")}
-              />
-              <div
-                className="absolute right-[10px] top-[12px]"
-                onClick={handlePasswordShow}
-              >
-                {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
-              </div>
-              <div className="text-base font-medium leading-6 mt-2 text-right">
-                <p
-                  className="cursor-pointer"
-                  onClick={(e) => handleShowForgotPassword("phone")}
+            <div className="flex flex-col">
+              <div className="relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 focus-within:ring-2 focus-within:ring-[#F28B5F]/40">
+                <FaLock className="text-[#6B7280] mr-3 shrink-0" size={14} />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={phonePassword}
+                  onChange={(e) => setPhonePassword(e.target.value)}
+                  className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+                  placeholder={isFrench ? "Mot de passe" : t("passwordMessage")}
+                />
+                <button
+                  type="button"
+                  className="text-[#6B7280] hover:text-[#111827] ml-2"
+                  onClick={handlePasswordShow}
+                  aria-label="Toggle password visibility"
                 >
-                  {t("forget_password_?")}
-                </p>
+                  {showPassword ? <FaRegEyeSlash size={16} /> : <FaRegEye size={16} />}
+                </button>
               </div>
-            </form>
+              <div className="text-sm font-medium mt-2 text-right">
+                <button
+                  type="button"
+                  className="text-[#4B5563] hover:text-[#EE7E52] transition-colors"
+                  onClick={() => handleShowForgotPassword("phone")}
+                >
+                  {isFrench ? "Mot de passe oublié ?" : t("forget_password_?")}
+                </button>
+              </div>
+            </div>
           )}
         </div>
         <button
           disabled={loading}
           type="submit"
-          className="bg-[#29363F] disabled:bg-[#29363A] w-full px-4 py-2 text-white rounded-sm text-xl font-normal mt-4"
+          className={`w-full h-12 px-4 text-white rounded-xl text-[16px] font-semibold transition-colors mt-2 ${
+            isPhoneFormReady
+              ? "bg-[#EE7E52] hover:bg-[#E06D40]"
+              : "bg-[#F5C5B2] hover:bg-[#EE7E52]"
+          } disabled:opacity-60`}
         >
-          {loading ? t("loading") : t("continue")}
+          {loading
+            ? t("loading")
+            : isFrench
+              ? "Continuer"
+              : t("continue")}
         </button>
         {setting?.phone_auth_password == 1 && (
-          <h2 className="mt-1 block md:flex justify-start md:justify-center gap-0 md:gap-1 text-base font-medium text-center">
-            {t("registerMsg")}
-            <p
+          <p className="pt-2 text-sm text-center text-[#111827]">
+            {isFrench ? "Pas encore de compte ? " : `${t("registerMsg")} `}
+            <button
+              type="button"
               onClick={() => handleShowRegister("number")}
-              className="primaryColor text-base font-medium underline ml-[2px] cursor-pointer"
+              className="text-[#EE7E52] font-semibold underline hover:text-[#E06D40] cursor-pointer"
             >
-              {t("registerNow")}
-            </p>
-          </h2>
+              {isFrench ? "Créez-en un" : t("registerNow")}
+            </button>
+          </p>
         )}
       </form>
     </>
@@ -762,55 +801,74 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
         <p className="text-center text-xs text-red-500 my-2 font-semibold">
           {error}
         </p>
-      ) : (
-        <></>
-      )}
+      ) : null}
 
-      <form className="relative" onSubmit={handleEmailLogin}>
-        <input
-          value={email}
-          onChange={(e) => handleEmailChange(e.target.value, {})}
-          className="border-black border-[1px] py-2 px-4 rounded-sm w-full "
-          placeholder={t("email_placeholder")}
-          ref={inputRef}
-        />
-        <input
-          type={showPassword ? "text" : "password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="border-black border-[1px] py-2 px-4 rounded-sm w-full mt-4"
-          placeholder={t("passwordMessage")}
-        />
-        <div
-          className="absolute right-[10px] top-[72px]"
-          onClick={handlePasswordShow}
-        >
-          {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
+      <form className="space-y-3.5" onSubmit={handleEmailLogin}>
+        <div className="relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 focus-within:ring-2 focus-within:ring-[#F28B5F]/40">
+          <FaRegEnvelope className="text-[#6B7280] mr-3 shrink-0" size={16} />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => handleEmailChange(e.target.value, {})}
+            className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+            placeholder={isFrench ? "Courriel" : t("email_placeholder")}
+            ref={inputRef}
+          />
         </div>
-        <div className="text-base font-medium leading-6 mt-2 text-right">
-          <p
-            className="cursor-pointer"
-            onClick={(e) => handleShowForgotPassword("email")}
-          >
-            {t("forget_password_?")}
-          </p>
+        <div>
+          <div className="relative flex items-center bg-[#F1F3F5] rounded-xl h-12 px-4 focus-within:ring-2 focus-within:ring-[#F28B5F]/40">
+            <FaLock className="text-[#6B7280] mr-3 shrink-0" size={14} />
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="bg-transparent border-0 outline-none w-full text-[15px] text-[#111827] placeholder-[#6B7280]"
+              placeholder={isFrench ? "Mot de passe" : t("passwordMessage")}
+            />
+            <button
+              type="button"
+              className="text-[#6B7280] hover:text-[#111827] ml-2"
+              onClick={handlePasswordShow}
+              aria-label="Toggle password visibility"
+            >
+              {showPassword ? <FaRegEyeSlash size={16} /> : <FaRegEye size={16} />}
+            </button>
+          </div>
+          <div className="text-sm font-medium mt-2 text-right">
+            <button
+              type="button"
+              className="text-[#4B5563] hover:text-[#EE7E52] transition-colors"
+              onClick={() => handleShowForgotPassword("email")}
+            >
+              {isFrench ? "Mot de passe oublié ?" : t("forget_password_?")}
+            </button>
+          </div>
         </div>
         <button
           disabled={loading}
           type="submit"
-          className="bg-[#29363F] disabled:bg-[#29363A] w-full px-4 py-2 text-white rounded-sm text-xl font-normal mt-4"
+          className={`w-full h-12 px-4 text-white rounded-xl text-[16px] font-semibold transition-colors mt-1 ${
+            isEmailFormReady
+              ? "bg-[#EE7E52] hover:bg-[#E06D40]"
+              : "bg-[#F5C5B2] hover:bg-[#EE7E52]"
+          } disabled:opacity-60`}
         >
-          {loading ? t("loading") : t("continue")}
+          {loading
+            ? t("loading")
+            : isFrench
+              ? "Continuer"
+              : t("continue")}
         </button>
-        <h2 className="mt-1 block md:flex justify-start md:justify-center gap-0 md:gap-1 text-base font-medium text-center">
-          {t("registerMsg")}
-          <p
+        <p className="pt-2 text-sm text-center text-[#111827]">
+          {isFrench ? "Pas encore de compte ? " : `${t("registerMsg")} `}
+          <button
+            type="button"
             onClick={() => handleShowRegister("email")}
-            className="primaryColor text-base font-medium underline ml-[2px] cursor-pointer"
+            className="text-[#EE7E52] font-semibold underline hover:text-[#E06D40] cursor-pointer"
           >
-            {t("registerNow")}
-          </p>
-        </h2>
+            {isFrench ? "Créez-en un" : t("registerNow")}
+          </button>
+        </p>
       </form>
     </>
   );
@@ -825,55 +883,49 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
           }
         }}
       >
-        <DialogContent className="overflow-y-auto overflow-x-hidden">
-          <DialogHeader className="flex justify-between items-center flex-row">
-            <div>
-              <h1 className="text-3xl font-bold">{t("login")}</h1>
-            </div>
-            {/* <div className="relative aspect-square object-cover h-[68px] w-[72px]">
-              <Image
-                src={setting?.web_settings?.web_logo}
-                alt="logo"
-                fill
-                className="aspect-square w-full h-full object-cover"
-              />
-            </div> */}
-            <div className="closeButtonBg rounded-full p-[8px] gap-[4px] cursor-pointer">
-              <RiCloseFill size={22} onClick={() => handleHideLogin()} />
-            </div>
+        <DialogContent className="overflow-y-auto overflow-x-hidden max-w-[440px] rounded-3xl p-6 sm:p-7 bg-white border-0 shadow-2xl">
+          <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
+            <button
+              type="button"
+              onClick={() => handleHideLogin()}
+              aria-label="Close"
+              className="h-10 w-10 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
+            >
+              <FiArrowLeft size={20} />
+            </button>
           </DialogHeader>
           <div className="">
-            <div className="my-6">
+            <div className="mt-3 mb-5">
               {isOTP ? (
                 <>
-                  <div className="flex flex-col ">
-                    <h5 className="text-[22px] text-wrap font-bold textColor">
+                  <div className="flex flex-col">
+                    <h5 className="text-[26px] font-bold text-[#111827]">
                       {t("enter_verification_code")}
                     </h5>
-                    <span className="flex flex-col text-start item-start ">
+                    <span className="flex flex-col text-start text-sm text-[#6B7280] mt-1">
                       {t("otp_send_message")}
-                      <p className="font-weight-bold py-2">
-                        {inputType == "email" ? (
-                          <div className="flex gap-2">
-                            {t("email")}: {email}
-                          </div>
-                        ) : (
-                          <div className="flex gap-2">
-                            {t("phone")}: {phoneNumber}
-                          </div>
-                        )}
-                      </p>
+                      <span className="font-semibold text-[#111827] py-1.5">
+                        {inputType == "email"
+                          ? `${t("email")}: ${email}`
+                          : `${t("phone")}: ${phoneNumber}`}
+                      </span>
                     </span>
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col ">
-                  <h5 className="text-[40px] font-bold textColor">
-                    {t("welcome")}
+                <div className="flex flex-col">
+                  <h5 className="text-[32px] font-bold text-[#111827] leading-tight">
+                    {isFrench ? "Bonjour" : "Hello"}
                   </h5>
                   {(setting?.email_login == 1 || setting?.phone_login == 1) && (
-                    <span className="textColor text-xs">
-                      {t("login_message")}
+                    <span className="text-[#6B7280] text-[14px] mt-1.5">
+                      {inputType == "number"
+                        ? isFrench
+                          ? "Veuillez saisir votre numéro de téléphone pour vous connecter."
+                          : "Please enter your phone number to sign in."
+                        : isFrench
+                          ? "Veuillez saisir votre courriel pour vous connecter."
+                          : "Please enter your email to sign in."}
                     </span>
                   )}
                 </div>
@@ -893,11 +945,9 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
                       <p className="text-center text-xs text-red-500">
                         {error}
                       </p>
-                    ) : (
-                      <></>
-                    )}
+                    ) : null}
                     <OtpInput
-                      className=" mx-auto items-center flex flex-wrap justify-center p-0"
+                      className="mx-auto items-center flex flex-wrap justify-center p-0"
                       value={otp}
                       onChange={setOtp}
                       numInputs={6}
@@ -905,8 +955,7 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
                       renderInput={(props) => (
                         <input
                           {...props}
-                          className="border border-gray-300 mx-1 md:mx-2 rounded-sm  bg text-center 
-                                      p-2 w-10 md:w-[62px] mt-6 "
+                          className="border border-gray-200 bg-[#F1F3F5] mx-1 md:mx-1.5 rounded-xl text-center p-2 w-10 md:w-[54px] h-12 mt-4 focus:outline-none focus:ring-2 focus:ring-[#EE7E52]/40"
                           style={{
                             fontSize: "16px",
                           }}
@@ -914,34 +963,76 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
                       )}
                     />
                   </div>
-                  <div className="mt-8 flex justify-center ">
+                  <div className="mt-6 flex justify-center">
                     <button
-                      className="w-full bg-[#29363F] text-white text-xl py-2 rounded-sm"
+                      className="w-full h-12 bg-[#EE7E52] hover:bg-[#E06D40] text-white text-[16px] font-semibold rounded-xl transition-colors"
                       type="submit"
                     >
                       {loading == true ? t("loading") : t("login")}
                     </button>
                   </div>
                   {inputType == "number" && (
-                    <div className="mt-2 text-center">
-                      <div className="text-base font-medium flex gap-1 justify-center my-2">
-                        <button onClick={handleSendOTP} disabled={otpDisabled}>
-                          {timer === 0 ? (
-                            `Resend OTP`
-                          ) : (
-                            <>
-                              {t("resetOtpIn")}{" "}
-                              <strong> {formatTime(timer)} </strong>{" "}
-                            </>
-                          )}
-                        </button>
-                      </div>
+                    <div className="mt-3 text-center">
+                      <button
+                        type="button"
+                        className="text-sm font-medium text-[#EE7E52] hover:underline disabled:text-[#6B7280]"
+                        onClick={handleSendOTP}
+                        disabled={otpDisabled}
+                      >
+                        {timer === 0 ? (
+                          isFrench ? "Renvoyer le code" : "Resend OTP"
+                        ) : (
+                          <>
+                            {t("resetOtpIn")}{" "}
+                            <strong> {formatTime(timer)} </strong>
+                          </>
+                        )}
+                      </button>
                     </div>
                   )}
                 </form>
               ) : (
                 <>
-                  <div className="my-4 flex flex-col gap-2 ">
+                  {/* Segmented Pill Toggle: Courriel / Téléphone */}
+                  {setting?.email_login == 1 && setting?.phone_login == 1 && (
+                    <div className="bg-[#F1F3F5] p-1 rounded-xl grid grid-cols-2 gap-1 mb-5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError("");
+                          setInputType("email");
+                          setOtp(null);
+                        }}
+                        className={`h-10 rounded-lg text-[14px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          inputType !== "number"
+                            ? "bg-[#EE7E52] text-white shadow-sm"
+                            : "text-[#4B5563] hover:text-[#111827]"
+                        }`}
+                      >
+                        <FaRegEnvelope size={14} />
+                        <span>{isFrench ? "Courriel" : "Email"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError("");
+                          setInputType("number");
+                          setEmail("");
+                          setPassword("");
+                        }}
+                        className={`h-10 rounded-lg text-[14px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          inputType === "number"
+                            ? "bg-[#EE7E52] text-white shadow-sm"
+                            : "text-[#4B5563] hover:text-[#111827]"
+                        }`}
+                      >
+                        <FiPhone size={14} />
+                        <span>{isFrench ? "Téléphone" : "Phone"}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="my-2 flex flex-col gap-2">
                     {setting?.email_login == 1 && setting?.phone_login == 1 ? (
                       inputType == "number" ? (
                         renderPhoneInput()
@@ -952,98 +1043,66 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
                       renderPhoneInput()
                     ) : setting?.email_login == 1 ? (
                       renderEmailInput()
-                    ) : (
-                      <></>
-                    )}
+                    ) : null}
                   </div>
 
                   {setting?.google_login == 1 &&
-                    (setting?.email_login == 1 || setting?.phone_login == 1) ? (
-                    <div className="flex items-center justify-between my-4 gap-2">
-                      <hr className="flex-grow border-t-2 border-dashed border-gray-300" />
-                      <span className=" text-[#4B6272] font-bold text-base">
-                        {t("or")}
-                      </span>
-                      <hr className="flex-grow border-t-2 border-dashed border-gray-300" />
-                    </div>
-                  ) : (
-                    <></>
-                  )}
+                    (setting?.email_login == 1 || setting?.phone_login == 1) && (
+                      <div className="flex items-center my-5 gap-3">
+                        <hr className="flex-grow border-t border-gray-200" />
+                        <span className="text-[#4B5563] text-sm font-medium whitespace-nowrap">
+                          {isFrench ? "Se connecter avec" : "Or sign in with"}
+                        </span>
+                        <hr className="flex-grow border-t border-gray-200" />
+                      </div>
+                    )}
+
                   {setting?.google_login == 1 && (
-                    <>
-                      <div className="my-4">
-                        <button
-                          onClick={handleGoogleLogin}
-                          className="w-full border-[1px] py-2  px-4 rounded-sm  gap-2 flex items-center justify-center text-base font-normal"
-                        >
-                          <Image
-                            src={GoogleLogo}
-                            alt="Google logo"
-                            height={30}
-                            width={30}
-                            className="h-[30px] w-[30px] object-cover "
-                          />{" "}
-                          {t("continue_with_google")}
-                        </button>
-                      </div>
-                    </>
+                    <div className="my-2">
+                      <button
+                        type="button"
+                        onClick={handleGoogleLogin}
+                        className="w-full h-11 border border-gray-200 bg-white hover:bg-gray-50 px-4 rounded-xl gap-2.5 flex items-center justify-center text-[15px] font-medium text-[#111827] transition-colors shadow-sm"
+                      >
+                        <Image
+                          src={GoogleLogo}
+                          alt="Google logo"
+                          height={20}
+                          width={20}
+                          className="h-[20px] w-[20px] object-contain"
+                        />
+                        <span>Google</span>
+                      </button>
+                    </div>
                   )}
-                  {setting?.email_login == 1 && inputType == "number" && (
-                    <>
-                      <div className="my-4">
-                        <button
-                          onClick={() => {
-                            setError("");
-                            setInputType("email");
-                            setOtp(null);
-                          }}
-                          // onClick={handleGoogleLogin}
-                          className="w-full border-[1px] py-2  px-4 rounded-sm  gap-2 flex items-center justify-center text-base font-normal"
-                        >
-                          <FaRegEnvelope
-                            size={30}
-                            className="h-[30px] w-[30px]"
-                          />{" "}
-                          {t("continue_with_email")}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {setting?.phone_login == 1 && inputType == "email" && (
-                    <>
-                      <div className="my-4">
-                        <button
-                          onClick={() => {
-                            setInputType("number");
-                            setEmail("");
-                            setPassword("");
-                            setError("");
-                          }}
-                          className="w-full border-[1px] py-2  px-4 rounded-sm  gap-2 flex items-center justify-center text-base font-normal"
-                        >
-                          <FiPhone size={30} className="h-[30px] w-[30px]" />{" "}
-                          {t("continue_with_phone")}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  <div className="py-6 flex items-center justify-center">
-                    <p className="text-center">
-                      {t("agreement_updated_message")}{" "}
-                      {setting?.web_settings?.site_title}{" "}
+
+                  <div className="mt-5 text-center">
+                    <button
+                      type="button"
+                      onClick={() => handleHideLogin()}
+                      className="text-[#EE7E52] hover:text-[#E06D40] text-[15px] font-medium cursor-pointer"
+                    >
+                      {isFrench ? "Ignorer pour l'instant" : "Skip for now"}
+                    </button>
+                  </div>
+
+                  <div className="pt-5 pb-1 flex items-center justify-center">
+                    <p className="text-center text-xs leading-5 text-[#6B7280] max-w-[340px]">
+                      {isFrench ? "En continuant, vous acceptez nos " : "By continuing, you agree to our "}
                       <LocalizedLink
                         href="/terms-and-conditions"
-                        className="primaryColor underline hover:text-blue-800"
+                        className="text-[#EE7E52] font-medium hover:underline"
                       >
-                        {t("terms_of_service")}
+                        {isFrench ? "conditions d'utilisation" : t("terms_of_service")}
                       </LocalizedLink>{" "}
-                      {t("and")}{" "}
+                      {isFrench ? "et notre " : `${t("and")} `}
                       <LocalizedLink
                         href="/privacy-policy"
-                        className="primaryColor underline hover:text-blue-800"
+                        className="text-[#EE7E52] font-medium hover:underline"
                       >
-                        {t("privacy_policy")}
+                        {isFrench ? "politique de confidentialité" : t("privacy_policy")}
                       </LocalizedLink>
+                      .
                     </p>
                   </div>
                 </>
@@ -1074,8 +1133,10 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
         setEmail={setEmail}
         setOtp={setOtp}
         inputType={inputType}
+        setInputType={setInputType}
         setTimer={setTimer}
         setShowLogin={setShowLogin}
+        onGoogleLogin={handleGoogleLogin}
       />
       <ForgetPasswordModal
         showForgetPassword={showForgetPassword}
