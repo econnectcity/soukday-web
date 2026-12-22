@@ -4,14 +4,8 @@ import Image from 'next/image'
 import { t } from "@/utils/translation"
 import { formatCustomDate } from "@/lib/utils"
 
-import CashfreeImage from "@/assets/payment_methods_svgs/ic_cashfree.svg";
-import RazorpayImage from "@/assets/payment_methods_svgs/ic_razorpay.svg";
 import PaypalImage from "@/assets/payment_methods_svgs/ic_paypal.svg";
-import PaystackImage from "@/assets/payment_methods_svgs/ic_paystack.svg";
 import StriperImage from "@/assets/payment_methods_svgs/ic_stripe.svg";
-import MidtransImage from "@/assets/payment_methods_svgs/Midtrans.svg";
-import PhonePeImage from "@/assets/payment_methods_svgs/Phonepe.svg";
-import PaytabsImage from "@/assets/payment_methods_svgs/ic_paytabs.svg";
 import DpoImage from "@/assets/payment_methods_svgs/ic_dpo_full.svg";
 import { useSelector } from 'react-redux'
 
@@ -21,14 +15,8 @@ const TransactionCard = ({ transaction }) => {
     const setting = useSelector(state => state.Setting.setting)
 
     const paymentMethodsConfig = {
-        Razorpay: RazorpayImage,
         Paypal: PaypalImage,
-        Paystack: PaystackImage,
         Stripe: StriperImage,
-        Cashfree: CashfreeImage,
-        Midtrans: MidtransImage,
-        PhonePe: PhonePeImage,
-        Paytabs: PaytabsImage,
         DPO: DpoImage
     };
     
