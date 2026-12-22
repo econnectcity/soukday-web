@@ -705,22 +705,28 @@ export function Login({ showLogin, setShowLogin, setMobileActiveKey, initialRegi
       ) : null}
       <form onSubmit={handlePhoneLogin} className="space-y-3.5">
         <div className="flex flex-col gap-3.5">
-          <div className="bg-[#F1F3F5] rounded-xl px-3 py-1.5 flex items-center">
+          <div className="w-full rounded-xl focus-within:ring-2 focus-within:ring-[#F28B5F]/40">
             <PhoneInput
               inputStyle={{
                 direction: language?.type,
                 width: "100%",
-                background: "transparent",
+                backgroundColor: "#F1F3F5",
                 border: "none",
-                height: "40px",
+                height: "48px",
                 fontSize: "15px",
                 boxShadow: "none",
+                borderRadius: "12px",
+                color: "#111827",
               }}
               buttonStyle={{
-                background: "transparent",
+                backgroundColor: "transparent",
                 border: "none",
+                borderRadius: "12px 0 0 12px",
+                paddingLeft: "6px",
               }}
-              containerClass="w-full"
+              containerClass="!w-full"
+              inputClass="!w-full !bg-[#F1F3F5] !border-0 !shadow-none !rounded-xl"
+              buttonClass="!bg-transparent !border-0"
               country={defaultCountry}
               value={phoneNumber}
               onChange={(phone, data) => handlePhoneNoChange(phone, data)}

@@ -511,21 +511,28 @@ const Register = ({
 
               {/* Phone */}
               <div>
-                <div className={`rounded-xl px-3 py-1 flex items-center bg-white border ${error && errorType == "phone" ? "border-red-500" : "border-gray-200 bg-[#F1F3F5]"}`}>
+                <div className={`rounded-xl overflow-hidden ${error && errorType == "phone" ? "ring-1 ring-red-500" : "focus-within:ring-2 focus-within:ring-[#EE7E52]/40"}`}>
                   <PhoneInput
                     inputStyle={{
                       direction: language?.type,
                       width: "100%",
-                      background: "transparent",
+                      backgroundColor: "#F1F3F5",
                       border: "none",
-                      height: "40px",
+                      height: "48px",
                       fontSize: "15px",
                       boxShadow: "none",
+                      borderRadius: "12px",
+                      color: "#111827",
                     }}
                     buttonStyle={{
-                      background: "transparent",
+                      backgroundColor: "transparent",
                       border: "none",
+                      borderRadius: "12px 0 0 12px",
+                      paddingLeft: "6px",
                     }}
+                    containerClass="!w-full"
+                    inputClass="!w-full !bg-[#F1F3F5] !border-0 !shadow-none !rounded-xl"
+                    buttonClass="!bg-transparent !border-0"
                     country={setting?.nation_code?.toLowerCase() || process.env.NEXT_PUBLIC_DEFAULT_COUNTRY_CODE}
                     value={phoneNumber}
                     onChange={(phone, data) => handlePhoneNumberChange(phone, data)}
