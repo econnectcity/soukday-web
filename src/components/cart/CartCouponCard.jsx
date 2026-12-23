@@ -110,7 +110,6 @@ const CartCouponCard = ({
       )}
 
       {/* Pricing Details */}
-      <hr className="mb-4 border-gray-300" />
       <div className="mb-4  ">
         <div className="flex justify-between  mt-3 font-bold text-base">
           <p className="">{t("sub_total")}</p>
