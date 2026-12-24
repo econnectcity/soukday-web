@@ -57,15 +57,19 @@ export const cartReducer = createSlice({
     addtoGuestCart: (state, action) => {
       const incoming = action.payload?.data;
       if (Array.isArray(incoming) && incoming.length > 1) {
-        const firstSeller = incoming[0]?.seller_id;
+        const keyOf = (item) =>
+          String(item?.seller_id || item?.sellerId || item?.storeName || item?.store_name || "")
+            .trim()
+            .toLowerCase();
+        const firstKey = keyOf(incoming[0]);
         const allSame =
-          !firstSeller ||
-          incoming.every(
-            (item) =>
-              !item?.seller_id || String(item.seller_id) === String(firstSeller)
-          );
+          !firstKey ||
+          incoming.every((item) => {
+            const k = keyOf(item);
+            return !k || k === firstKey;
+          });
         if (!allSame) {
-          return; // Restrict guest cart to a single store
+          return; // Restrict guest cart to a single store (by seller_id or storeName)
         }
       }
       state.guestCart = incoming;

@@ -248,6 +248,7 @@ export function SoukdayCartProvider({ children }) {
         image_url: p.image,
         image: p.image,
         unit: p.unit,
+        seller_id: p.seller_id || p.sellerId || null,
         storeName: p.storeName,
         module_id: 1,
       };
