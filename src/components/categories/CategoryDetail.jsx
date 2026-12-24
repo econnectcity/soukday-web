@@ -416,10 +416,10 @@ const CategoryDetail = () => {
             {/* Store-style Category Summary Card */}
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm text-center">
               <div className="h-16 w-16 mx-auto rounded-2xl bg-[#FFF0EA] flex items-center justify-center text-[#EE7E52] font-bold text-2xl mb-3">
-                {(selectedCategoryName || "S").charAt(0).toUpperCase()}
+                {(breadcrumbTitle || "S").charAt(0).toUpperCase()}
               </div>
               <h2 className="font-bold text-lg text-[#111827] leading-tight">
-                {selectedCategoryName || (isFrench ? "Rayon Soukday" : "Soukday Aisle")}
+                {breadcrumbTitle || (isFrench ? "Rayon Soukday" : "Soukday Aisle")}
               </h2>
               <p className="text-xs text-[#6B7280] mt-1">
                 {totalProducts} {isFrench ? (totalProducts > 1 ? "produits" : "produit") : (totalProducts === 1 ? "product" : "products")}
