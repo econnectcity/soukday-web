@@ -283,6 +283,23 @@ export function SoukdayCartProvider({ children }) {
       return Number(i.product.id) === Number(product.id);
     });
 
+    // Enforce single-store cart (different categories from the SAME store are allowed)
+    if (cart.length > 0) {
+      const storeKeyOf = (p) =>
+        String(p?.seller_id || p?.sellerId || p?.storeName || p?.store_name || '')
+          .trim()
+          .toLowerCase();
+      const existingStore = storeKeyOf(cart[0]?.product);
+      const newStore = storeKeyOf(product);
+      if (existingStore && newStore && existingStore !== newStore) {
+        toast.warning(
+          'Vous ne pouvez commander que dans un seul magasin à la fois. Veuillez vider votre panier pour changer de magasin.',
+          { position: 'bottom-right', autoClose: 3500 }
+        );
+        return;
+      }
+    }
+
     let nextCart = [];
     if (existingIndex > -1) {
       nextCart = cart.map((i, idx) =>
