@@ -54,11 +54,11 @@ const CartProductCard = ({
       if (response?.status == 1) {
         const remainItems = cart?.cartProducts?.filter(
           (cartProduct) =>
-            cartProduct?.product_variant_id !== product?.product_variant_id,
+            String(cartProduct?.product_variant_id) !== String(product?.product_variant_id),
         );
         const updatedProducts = cartProductsData?.filter(
           (cartProduct) =>
-            cartProduct?.product_variant_id !== product?.product_variant_id,
+            String(cartProduct?.product_variant_id) !== String(product?.product_variant_id),
         );
         setCartProductsData(updatedProducts);
         dispatch(setCartProducts({ data: remainItems }));
@@ -84,11 +84,11 @@ const CartProductCard = ({
   const handleGuestCartRemove = () => {
     const remainItems = cart?.guestCart?.filter(
       (cartProduct) =>
-        cartProduct?.product_variant_id !== product?.product_variant_id,
+        String(cartProduct?.product_variant_id) !== String(product?.product_variant_id),
     );
     const updatedProducts = cartProductsData?.filter(
       (cartProduct) =>
-        cartProduct?.product_variant_id !== product?.product_variant_id,
+        String(cartProduct?.product_variant_id) !== String(product?.product_variant_id),
     );
     setCartProductsData(updatedProducts);
     dispatch(addtoGuestCart({ data: remainItems }));
