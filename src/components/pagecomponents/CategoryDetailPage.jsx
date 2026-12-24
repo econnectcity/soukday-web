@@ -4,7 +4,7 @@ import CategoryDetail from "../categories/CategoryDetail";
 
 const CategoryDetailPage = () => {
   return (
-    <Layout>
+    <Layout hideHeader={true} hideFooter={true}>
       <CategoryDetail />
     </Layout>
   );
