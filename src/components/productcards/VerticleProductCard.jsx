@@ -501,13 +501,13 @@ const VerticleProductCard = ({ product, largeImage = false }) => {
     product?.status == 0;
 
   return (
-    <div>
+    <div className="h-full">
       <LocalizedLink
         href={`/product/${product?.slug}`}
-        className="flex flex-col gap-3 group max-w-[170px]  textColor"
+        className="flex flex-col gap-3 group w-full h-full p-3 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:border-[#EE7E52]/40 transition-all textColor"
       >
         {/* Image */}
-        <div className="relative self-stretch max-h-[170px] max-w-[170px]  aspect-square w-full rounded-2xl overflow-hidden">
+        <div className="relative self-stretch aspect-square w-full rounded-xl overflow-hidden bg-gray-50 dark:bg-zinc-800">
           <ImageWithPlaceholder
             className="object-contain h-full w-full"
             alt={product?.translations?.name ?? product?.name}
