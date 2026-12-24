@@ -538,9 +538,9 @@ const VerticleProductCard = ({ product, largeImage = false }) => {
             </li>
           </ul>
 
-          {/* Add to cart / quantity stepper (overlay) */}
+          {/* Add to cart / quantity stepper (top-right pill like Store page) */}
           <div
-            className="absolute bottom-3 right-3"
+            className="absolute top-2.5 right-2.5 z-10"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -586,89 +586,63 @@ const VerticleProductCard = ({ product, largeImage = false }) => {
               ) : (
                 <button
                   type="button"
-                  className="p-2 primaryBackColor rounded-lg flex items-center justify-center text-white shadow hover:opacity-90 transition"
+                  className="px-3 py-1.5 bg-[#EE7E52] hover:bg-[#E06D40] rounded-full flex items-center gap-1.5 text-white text-xs font-bold shadow-sm transition"
                   onClick={handleIntialAddToCart}
                   aria-label={t("add")}
                 >
-                  <FaPlus size={16} />
+                  <FaPlus size={11} />
+                  <span>{t("add") || "Ajouter"}</span>
                 </button>
               )
             ) : null}
           </div>
         </div>
 
-        {/* Info */}
-        <div className="flex flex-col gap-1.5">
-          {/* rating + variant chip */}
-          <div className="flex items-center gap-2">
-            {product?.average_rating > 0 && product?.product_rating == true ? (
-              <div className="flex items-center gap-1">
-                <FaStar size={16} className="text-amber-400" />
-                <span className="textColor text-xs font-medium">
-                  {product?.average_rating}
-                </span>
-                <span className="h-4 w-px bg-zinc-200 mx-1" />
-              </div>
-            ) : null}
-            {/* <button
-              onClick={(e) => handleShowVariantModal(e, product)}
-              className="px-2 py-0.5 buttonBackground rounded-full text-xs font-normal text-zinc-900 flex items-center gap-1"
-            >
-              {`${selectedVariant?.measurement} ${selectedVariant?.unit?.translations?.short_code ?? selectedVariant?.unit?.short_code}`}
-              {productsVariants?.length > 1 ? <MdArrowDropDown size={14} /> : null}
-            </button> */}
-            <div className="textColor text-xs font-medium">
-                {`${selectedVariant?.measurement} ${selectedVariant?.unit?.translations?.short_code ?? selectedVariant?.unit?.short_code}`}
-            </div>
-          </div>
-
-          {/* title */}
-          <h3 className="textColor text-base font-bold leading-6 line-clamp-2 capitalize group-hover:primaryColor">
-            {product?.translations?.name ?? product?.name}
-          </h3>
-
+        {/* Info (Store-page order: bold price -> title -> unit -> stock badge) */}
+        <div className="flex flex-col gap-1 mt-1">
           {!isProductAvailabel ? (
-            <>
-              {/* price */}
-              <div className="flex items-center gap-2">
-                {selectedVariant?.discounted_price !== 0 &&
-                selectedVariant?.discounted_price !== selectedVariant?.price ? (
-                  <>
-                    <span className="textColor text-sm font-medium">
-                      {setting?.currency}
-                      {formatPriceDisplay(selectedVariant?.discounted_price)}
-                    </span>
-                    <span className="opacity-40 textColor text-sm font-medium line-through">
-                      {setting?.currency}
-                      {formatPriceDisplay(selectedVariant?.price)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="textColor text-sm font-medium">
+            <div className="flex items-baseline gap-2">
+              {selectedVariant?.discounted_price !== 0 &&
+              selectedVariant?.discounted_price !== selectedVariant?.price ? (
+                <>
+                  <span className="text-[#111827] text-lg font-extrabold leading-tight">
+                    {setting?.currency}
+                    {formatPriceDisplay(selectedVariant?.discounted_price)}
+                  </span>
+                  <span className="opacity-40 textColor text-xs font-medium line-through">
                     {setting?.currency}
                     {formatPriceDisplay(selectedVariant?.price)}
                   </span>
-                )}
-              </div>
-
-              {/* discount % */}
-              {selectedVariant?.discounted_price !== 0 &&
-              selectedVariant?.discounted_price !== selectedVariant?.price ? (
-                <span className="primaryColor text-sm font-black leading-4">
-                  {Math.round(
-                    calculateDiscount(
-                      selectedVariant?.discounted_price,
-                      selectedVariant?.price
-                    )
-                  )}
-                  % {t("off")}
+                </>
+              ) : (
+                <span className="text-[#111827] text-lg font-extrabold leading-tight">
+                  {setting?.currency}
+                  {formatPriceDisplay(selectedVariant?.price)}
                 </span>
-              ) : null}
-            </>
+              )}
+            </div>
           ) : (
-            <span className="text-red-600 text-xs font-medium">
+            <span className="text-red-600 text-xs font-semibold">
               {t("OutOfStock")}
             </span>
+          )}
+
+          {/* title */}
+          <h3 className="text-[#111827] text-sm font-medium leading-snug line-clamp-2 capitalize group-hover:text-[#EE7E52] transition-colors">
+            {product?.translations?.name ?? product?.name}
+          </h3>
+
+          {/* unit */}
+          <div className="text-[#6B7280] text-xs">
+            {`${selectedVariant?.measurement} ${selectedVariant?.unit?.translations?.short_code ?? selectedVariant?.unit?.short_code}`}
+          </div>
+
+          {/* stock indicator */}
+          {!isProductAvailabel && (
+            <div className="flex items-center gap-1.5 mt-1 text-[11px] font-medium text-[#EE7E52]">
+              <span className="inline-block w-2.5 h-1.5 rounded-sm bg-[#EE7E52]/80"></span>
+              <span>Plusieurs en stock</span>
+            </div>
           )}
         </div>
       </LocalizedLink>
