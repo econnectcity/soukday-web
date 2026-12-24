@@ -23,8 +23,8 @@ const CartDrawerProductsCard = ({ product, cartProductsData, setCartProductsData
         try {
             const response = await api.removeFromCart({ product_id: product?.product_id, product_variant_id: product?.product_variant_id })
             if (response?.status == 1) {
-                const remainItems = cart?.cartProducts?.filter((cartProduct) => (cartProduct?.product_variant_id !== product?.product_variant_id))
-                const updatedProducts = cartProductsData?.filter((cartProduct) => (cartProduct?.product_variant_id !== product?.product_variant_id))
+                const remainItems = cart?.cartProducts?.filter((cartProduct) => (String(cartProduct?.product_variant_id) !== String(product?.product_variant_id)))
+                const updatedProducts = cartProductsData?.filter((cartProduct) => (String(cartProduct?.product_variant_id) !== String(product?.product_variant_id)))
                 setCartProductsData(updatedProducts)
                 dispatch(setCartProducts({ data: remainItems }))
                 dispatch(setCartSubTotal({ data: response?.sub_total }))
@@ -54,8 +54,8 @@ const CartDrawerProductsCard = ({ product, cartProductsData, setCartProductsData
     }
 
     const handleGuestCartRemove = () => {
-        const remainItems = cart?.guestCart?.filter((cartProduct) => (cartProduct?.product_variant_id !== product?.product_variant_id))
-        const updatedProducts = cartProductsData?.filter((cartProduct) => (cartProduct?.product_variant_id !== product?.product_variant_id))
+        const remainItems = cart?.guestCart?.filter((cartProduct) => (String(cartProduct?.product_variant_id) !== String(product?.product_variant_id)))
+        const updatedProducts = cartProductsData?.filter((cartProduct) => (String(cartProduct?.product_variant_id) !== String(product?.product_variant_id)))
         setCartProductsData(updatedProducts)
         dispatch(addtoGuestCart({ data: remainItems }))
         handleCalculateTotal(remainItems)
