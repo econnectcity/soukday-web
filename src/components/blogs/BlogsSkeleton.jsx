@@ -1,123 +1,63 @@
-import React from "react";
+import React from 'react';
 
-// Skeleton for BlogCard
 export const BlogCardSkeleton = () => {
   return (
-    <div className="backgroundColor rounded-lg shadow-md overflow-hidden animate-pulse">
-      {/* Image skeleton */}
-      <div className="w-full h-48 backgroundColor"></div>
-
-      {/* Content skeleton */}
-      <div className="p-4 space-y-3">
-        {/* Category and date */}
-        <div className="flex items-center gap-2">
-          <div className="h-4 bodyBackgroundColor rounded w-20"></div>
-          <div className="h-4 w-1 bodyBackgroundColor rounded-full"></div>
-          <div className="h-4 bodyBackgroundColor rounded w-24"></div>
+    <div className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden animate-pulse flex flex-col">
+      <div className="aspect-[16/10] w-full bg-stone-100" />
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="h-3 bg-stone-100 rounded-full w-20" />
+          <div className="h-3 bg-stone-100 rounded-full w-16" />
         </div>
-
-        {/* Title */}
         <div className="space-y-2">
-          <div className="h-5 bodyBackgroundColor rounded w-full"></div>
-          <div className="h-5 bodyBackgroundColor rounded w-4/5"></div>
+          <div className="h-4 bg-stone-100 rounded w-full" />
+          <div className="h-4 bg-stone-100 rounded w-3/4" />
         </div>
-
-        {/* Description */}
-        <div className="space-y-2">
-          <div className="h-4 bodyBackgroundColor rounded w-full"></div>
-          <div className="h-4 bodyBackgroundColor rounded w-full"></div>
-          <div className="h-4 bodyBackgroundColor rounded w-3/4"></div>
+        <div className="space-y-1.5">
+          <div className="h-3 bg-stone-100 rounded w-full" />
+          <div className="h-3 bg-stone-100 rounded w-2/3" />
         </div>
-
-        {/* Read more button */}
-        <div className="pt-2">
-          <div className="h-10 bodyBackgroundColor rounded w-28"></div>
+        <div className="pt-3 border-t border-stone-100">
+          <div className="h-4 bg-stone-100 rounded w-24" />
         </div>
       </div>
     </div>
   );
 };
 
-// Skeleton for Categories
-const CategoriesSkeleton = () => {
-  return (
-    <div className="backgroundColor rounded-lg p-6 animate-pulse">
-      {/* Title */}
-      <div className="h-6 bodyBackgroundColor rounded w-32 mb-4"></div>
+const SidebarCardSkeleton = ({ rows = 4 }) => (
+  <div className="bg-white rounded-2xl border border-stone-200/80 p-5 animate-pulse space-y-3">
+    <div className="h-5 bg-stone-100 rounded w-32 mb-4" />
+    {Array.from({ length: rows }).map((_, i) => (
+      <div key={i} className="h-9 bg-stone-100 rounded-xl w-full" />
+    ))}
+  </div>
+);
 
-      {/* Category items */}
-      <div className="space-y-3">
-        {[1, 2, 3, 4].map((item) => (
-          <div
-            key={item}
-            className="flex items-center justify-between p-3 rounded"
-          >
-            <div className="flex items-center gap-3">
-              <div className="h-5 w-5 bodyBackgroundColor rounded"></div>
-              <div className="h-4 bodyBackgroundColor rounded w-32"></div>
-            </div>
-            <div className="h-5 bodyBackgroundColor rounded-full w-8"></div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Skeleton for Recent Blogs
-const RecentBlogsSkeleton = () => {
-  return (
-    <div className="backgroundColor rounded-lg p-6 animate-pulse">
-      {/* Title */}
-      <div className="h-6 headerBackgroundColor rounded w-36 mb-4"></div>
-
-      {/* Recent blog items */}
-      <div className="space-y-4">
-        {[1, 2, 3].map((item) => (
-          <div key={item} className="flex gap-3">
-            {/* Image */}
-            <div className="w-20 h-20  rounded flex-shrink-0"></div>
-
-            {/* Content */}
-            <div className="flex-1 space-y-2">
-              <div className="h-4 headerBackgroundColor rounded w-full"></div>
-              <div className="h-4 headerBackgroundColor rounded w-4/5"></div>
-              <div className="h-3 headerBackgroundColor rounded w-20"></div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Main Blogs Skeleton Component
-const BlogsSkeleton = () => {
-  return (
-    <div className="container mx-auto my-12 px-4">
-      <div className="grid md:grid-cols-12 gap-6 grid-cols-1">
-        {/* Blog cards skeleton */}
-        <div className="md:col-span-8 col-span-12 grid md:grid-cols-2 grid-cols-1 gap-6">
-          {[1, 2, 3, 4].map((item) => (
-            <BlogCardSkeleton key={item} />
-          ))}
-        </div>
-
-        {/* Sidebar skeleton */}
-        <div className="col-span-12 md:col-span-4 flex flex-col gap-6">
-          <CategoriesSkeleton />
-          <RecentBlogsSkeleton />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Demo Component
 export default function BlogSkeleton() {
   return (
-    <div className="min-h-screen ">
-      <BlogsSkeleton />
+    <div className="min-h-screen bg-stone-50">
+      <div className="bg-gradient-to-br from-[#FCEFEA] via-white to-orange-50/40 border-b border-stone-200/80 py-10 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3 animate-pulse">
+          <div className="h-5 bg-white/80 rounded-full w-28" />
+          <div className="h-9 bg-stone-200/70 rounded-xl w-72 max-w-full" />
+          <div className="h-4 bg-stone-200/60 rounded w-96 max-w-full" />
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          <div className="lg:col-span-4 xl:col-span-3 space-y-5 order-2 lg:order-1">
+            <SidebarCardSkeleton rows={4} />
+            <SidebarCardSkeleton rows={3} />
+          </div>
+          <div className="lg:col-span-8 xl:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-5 order-1 lg:order-2">
+            {[1, 2, 3, 4].map((item) => (
+              <BlogCardSkeleton key={item} />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

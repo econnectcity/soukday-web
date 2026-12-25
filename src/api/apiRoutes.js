@@ -1139,32 +1139,40 @@ export const getBlogsCategories = async ({
   offset = 0,
   limit = 10,
   search = "",
-}) => {
+} = {}) => {
   const params = {
     limit,
     offset,
-    ...(search != "" ? { search } : {}),
+    ...(search !== "" ? { search } : {}),
   };
 
-  const response = await api.get(apiEndPoints.blogCategories, { params });
+  const response = await api.get(apiEndPoints.blogCategories, {
+    params,
+    headers: moduleHeader(),
+  });
   return response.data;
 };
 
 export const getBlogs = async ({
-  offset,
-  limit,
+  offset = 0,
+  limit = 10,
   slug,
+  search = "",
   categoryId = null,
   tag_id = null,
-}) => {
+} = {}) => {
   const params = {
     limit,
     offset,
-    slug,
-    ...(categoryId !== null ? { category_id: categoryId } : null),
-    ...(tag_id !== null ? { tag_id: tag_id } : null),
+    ...(slug ? { slug } : {}),
+    ...(search && String(search).trim() !== "" ? { search: String(search).trim() } : {}),
+    ...(categoryId !== null && categoryId !== undefined ? { category_id: categoryId } : {}),
+    ...(tag_id !== null && tag_id !== undefined ? { tag_id } : {}),
   };
-  const response = await api.get(apiEndPoints.blogs, { params });
+  const response = await api.get(apiEndPoints.blogs, {
+    params,
+    headers: moduleHeader(),
+  });
   return response.data;
 };
 
@@ -1175,9 +1183,13 @@ export const setBlogCount = async ({ blogId }) => {
   return response.data;
 };
 
-export const getMostViewedBlogs = async ({ limit = 5 }) => {
+export const getMostViewedBlogs = async ({ limit = 5 } = {}) => {
   const response = await api.get(
-    `${apiEndPoints.blogs}/${apiEndPoints.mostViewedBlogs}`
+    `${apiEndPoints.blogs}/${apiEndPoints.mostViewedBlogs}`,
+    {
+      params: { limit },
+      headers: moduleHeader(),
+    }
   );
   return response.data;
 };

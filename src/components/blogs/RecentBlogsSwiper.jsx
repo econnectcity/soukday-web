@@ -1,101 +1,74 @@
-import React from "react";
-import { IoMdArrowBack, IoMdArrowForward } from "react-icons/io";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
-import { useSelector } from "react-redux";
-import { t } from "@/utils/translation";
-import BlogCard from "./BlogCard";
-import { isRtl } from "@/lib/utils";
+'use client';
 
-const RecentBlogsSwiper = ({ recentBlogs }) => {
-  const language = useSelector((state) => state.Language.selectedLanguage);
-  const rtl = isRtl();
+import React from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import { useTranslation } from '@/utils/translation';
+import BlogCard from './BlogCard';
+
+const RecentBlogsSwiper = ({ recentBlogs = [] }) => {
+  const { isFrench } = useTranslation();
+
+  if (!Array.isArray(recentBlogs) || recentBlogs.length === 0) return null;
 
   return (
-    <div>
-      {recentBlogs?.length > 0 ? (
-        <section className="backgroundColor">
-          <div className="container feature-section">
-            <div dir={language?.type}>
-              <div className="flex justify-between items-center mb-3 ">
-                <div className="w-full md:w-1/2">
-                  <h2 className="textColor text-xl sm:text-3xl font-extrabold  leading-[29px] m-0">
-                    {t("recentlyAddedBlogs")}
-                  </h2>
-                  <p className="shortDescriptionText">{t("recentlyAddedBlogsDesc")}</p>
-                </div>
-                <div className="flex  gap-0 md:gap-4 items-center flex-col md:flex-row">
-                  <div
-                    className={` md:flex hidden gap-2 ${
-                      language?.type == "RTL" ? "flex-row-reverse" : ""
-                    }`}
-                  >
-                    <button
-                      className={`group textColor swiperBorderColor rounded-full prev-blog-1 p-2 hover:primaryBackColor hover:text-white transition-all duration-200 ease-linear hover:primaryBorder`}
-                    >
-                      <IoMdArrowBack
-                        className="swiperNavButtonColor group-hover:text-white transition-colors duration-200"
-                        size={20}
-                      />
-                    </button>
-                    <button
-                      className={` group textColor swiperBorderColor rounded-full  next-blog-1 p-2 hover:primaryBackColor hover:text-white  transition-all duration-200 ease-linear hover:primaryBorder`}
-                    >
-                      <IoMdArrowForward
-                        className=" swiperNavButtonColor group-hover:text-white transition-colors duration-200"
-                        size={20}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6">
-                <Swiper
-                  key={rtl}
-                  spaceBetween={20}
-                  modules={[Navigation]}
-                  className="brand-swiper"
-                  navigation={{
-                    prevEl: `.prev-blog-1`,
-                    nextEl: `.next-blog-1`,
-                  }}
-                  breakpoints={{
-                    1200: {
-                      slidesPerView: 3,
-                      spaceBetween: 10,
-                    },
-                    1024: {
-                      slidesPerView: 3,
-                      spaceBetween: 10,
-                    },
-                    768: {
-                      slidesPerView: 2,
-                      spaceBetween: 10,
-                    },
-                    500: {
-                      slidesPerView: 1.5,
-                      spaceBetween: 10,
-                    },
-                    300: {
-                      slidesPerView: 1,
-                      spaceBetween: 10,
-                    },
-                  }}
-                >
-                  {recentBlogs?.map((blog, index) => (
-                    <SwiperSlide key={blog.id} className="h-auto">
-                      <BlogCard blog={blog} />
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
-              </div>
-            </div>
+    <section className="bg-stone-50 border-t border-stone-200/80 py-10 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
+              {isFrench ? 'Articles récents' : 'Recently Added Articles'}
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-500 mt-1">
+              {isFrench
+                ? 'Découvrez nos derniers articles, recettes et conseils d’épicerie.'
+                : 'Explore the latest articles curated to keep you informed and inspired.'}
+            </p>
           </div>
-        </section>
-      ) : null}
-    </div>
+
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              className="prev-blog-1 w-9 h-9 rounded-full bg-white border border-stone-200 hover:border-[#F68B62] hover:bg-[#FCEFEA] text-stone-700 hover:text-[#F68B62] flex items-center justify-center transition-all shadow-2xs cursor-pointer"
+              aria-label={isFrench ? 'Précédent' : 'Previous'}
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              className="next-blog-1 w-9 h-9 rounded-full bg-white border border-stone-200 hover:border-[#F68B62] hover:bg-[#FCEFEA] text-stone-700 hover:text-[#F68B62] flex items-center justify-center transition-all shadow-2xs cursor-pointer"
+              aria-label={isFrench ? 'Suivant' : 'Next'}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <Swiper
+          spaceBetween={20}
+          modules={[Navigation]}
+          navigation={{
+            prevEl: '.prev-blog-1',
+            nextEl: '.next-blog-1',
+          }}
+          breakpoints={{
+            1200: { slidesPerView: 3, spaceBetween: 20 },
+            1024: { slidesPerView: 3, spaceBetween: 16 },
+            768: { slidesPerView: 2, spaceBetween: 16 },
+            300: { slidesPerView: 1.1, spaceBetween: 12 },
+          }}
+        >
+          {recentBlogs.map((blog) => (
+            <SwiperSlide key={blog.id} className="!h-auto pb-2">
+              <BlogCard blog={blog} />
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </div>
+    </section>
   );
 };
 

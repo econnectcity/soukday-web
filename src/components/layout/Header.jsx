@@ -13,6 +13,7 @@ import * as api from '@/api/apiRoutes';
 import { formatPriceDisplay } from '@/lib/utils';
 import { 
   MapPin, 
+  Menu,
   Search, 
   ShoppingCart, 
   Globe, 
@@ -25,6 +26,7 @@ import {
   ArrowRight,
   Loader2
 } from 'lucide-react';
+import SoukdaySidebarDrawer from './SoukdaySidebarDrawer';
 
 const Login = dynamic(() => import('../login/Login'), { ssr: false });
 
@@ -53,6 +55,7 @@ export default function Header() {
   const router = useLocalizedRouter();
   const [showLogin, setShowLogin] = useState(false);
   const [initialRegister, setInitialRegister] = useState(false);
+  const [isSidebarMenuOpen, setIsSidebarMenuOpen] = useState(false);
 
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -327,8 +330,18 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center justify-between gap-3 sm:gap-4">
             
-            {/* 1. Header Logo */}
-            <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+            {/* 1. Hamburger Sidebar Menu + Header Logo */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsSidebarMenuOpen(true)}
+                className="p-2 -ml-1 rounded-full hover:bg-stone-100 active:scale-95 text-stone-800 transition-colors cursor-pointer shrink-0"
+                aria-label={isFrench ? 'Ouvrir le menu' : 'Open menu'}
+                title={isFrench ? 'Menu' : 'Menu'}
+              >
+                <Menu className="w-5 h-5 text-stone-800" />
+              </button>
+              <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
               {headerLogo ? (
                 <img 
                   src={headerLogo} 
@@ -356,6 +369,7 @@ export default function Header() {
                 </>
               )}
             </Link>
+            </div>
 
             {/* 2. Location Box */}
             <button 
@@ -679,6 +693,24 @@ export default function Header() {
           </div>
         </div>
       </header>
+
+      {/* Slide-out Sidebar Menu Drawer (contains Blog link — kept out of main header bar) */}
+      <SoukdaySidebarDrawer
+        isOpen={isSidebarMenuOpen}
+        onClose={() => setIsSidebarMenuOpen(false)}
+        headerLogo={headerLogo}
+        activeAddressDisplay={
+          hasSelectedLocation
+            ? selectedAddress.postalCode
+              ? `${selectedAddress.postalCode}${selectedAddress.city ? ` (${selectedAddress.city})` : ''}`
+              : selectedAddress.street || selectedAddress.city
+            : isFrench
+              ? 'Sélectionner une adresse'
+              : 'Select an address'
+        }
+        onOpenAddressModal={() => setIsAddressModalOpen(true)}
+        isFrench={isFrench}
+      />
 
       {/* Customer Login / Register Modal */}
       {showLogin && (

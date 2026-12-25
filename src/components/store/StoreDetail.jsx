@@ -24,6 +24,7 @@ import {
   ShoppingBag,
   ShoppingCart,
   Store as StoreIcon,
+  BookOpen,
   Check,
   Copy,
   ShieldCheck,
@@ -814,6 +815,15 @@ export default function StoreDetail() {
               >
                 <ShoppingBag className="w-4 h-4 text-stone-500" />
                 <span>{isFrench ? 'Tous les rayons' : 'All Aisles'}</span>
+              </Link>
+
+              <Link
+                href="/blogs"
+                onClick={() => setIsSidebarMenuOpen(false)}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-stone-50 transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-stone-500" />
+                <span>{isFrench ? 'Blog & Conseils' : 'Blog & Tips'}</span>
               </Link>
 
               <div className="pt-3 pb-2 px-3.5 text-[10px] font-extrabold text-stone-400 uppercase tracking-wider">

@@ -1,34 +1,51 @@
-import { t } from "@/utils/translation";
+'use client';
 
-const PopularBlogTags = ({ tags, setSelectedTag, selectedTag }) => {
+import React from 'react';
+import { useTranslation } from '@/utils/translation';
+import { Tag } from 'lucide-react';
+
+const PopularBlogTags = ({ tags = [], setSelectedTag, selectedTag }) => {
+  const { isFrench } = useTranslation();
 
   const handleTagClick = (tagId) => {
-    if (tagId == selectedTag) {
+    if (String(tagId) === String(selectedTag)) {
       setSelectedTag(null);
     } else {
       setSelectedTag(tagId);
     }
   };
 
-  return (
-    <div className="w-full p-4 gap-6 border rounded-lg backgroundColor">
-      <h2 className="text-xl font-bold underline underline-offset-4 mb-4">
-        {t("popular_tags")}
-      </h2>
+  if (!Array.isArray(tags) || tags.length === 0) return null;
 
-      <div className="flex flex-wrap gap-4">
-        {tags.map((tag) => (
-          <button
-            onClick={() => handleTagClick(tag?.id)}
-            key={tag.id}
-            className={`${tag?.id == selectedTag
-              ? "primaryBackColor text-white"
-              : "bodyBackgroundColor textColor"
-              }   px-5 py-2 rounded-full  font-medium text-base max-w-[280px] md:max-w-[290px] lg:max-w-[280px] xl:max-w-[380px] whitespace-normal break-words text-center`}
-          >
-            {tag?.name}
-          </button>
-        ))}
+  return (
+    <div className="bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 sm:p-5">
+      <div className="flex items-center gap-2 mb-4 pb-3 border-b border-stone-100">
+        <div className="w-8 h-8 rounded-xl bg-[#FCEFEA] text-[#F68B62] flex items-center justify-center shrink-0">
+          <Tag className="w-4 h-4" />
+        </div>
+        <h3 className="text-sm font-black text-stone-900 tracking-tight">
+          {isFrench ? 'Mots-clés populaires' : 'Popular Tags'}
+        </h3>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {tags.map((tag) => {
+          const isActive = String(tag?.id) === String(selectedTag);
+          return (
+            <button
+              type="button"
+              onClick={() => handleTagClick(tag?.id)}
+              key={tag.id}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                isActive
+                  ? 'bg-[#F68B62] border-[#F68B62] text-white shadow-sm shadow-[#F68B62]/25'
+                  : 'bg-stone-50 hover:bg-[#FCEFEA] border-stone-200 hover:border-[#F68B62]/40 text-stone-700 hover:text-[#F68B62]'
+              }`}
+            >
+              #{tag?.name}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

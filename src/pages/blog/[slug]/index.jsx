@@ -36,15 +36,16 @@ if (process.env.NEXT_PUBLIC_SEO == "true") {
       let og_image = null;
       let favicon = null;
       if (process.env.NEXT_PUBLIC_SEO === "true") {
-        const seoData = response?.data.data || {};
-        metaKeywords = seoData?.[0]?.translations?.meta_keywords || metaKeywords;
-        metaTitle = seoData?.[0]?.translations?.meta_title || metaTitle;
-        metaDescription = seoData?.[0]?.translations?.meta_description || metaDescription;
-        og_image = seoData?.[0]?.image_url || null;
-        favicon = seoData?.[0].favicon || null;
-        if (seoData?.translations?.schema_markup) {
+        const seoData = Array.isArray(response?.data?.data) ? response.data.data : [];
+        const first = seoData[0] || {};
+        metaKeywords = first?.translations?.meta_keywords || metaKeywords;
+        metaTitle = first?.translations?.meta_title || metaTitle;
+        metaDescription = first?.translations?.meta_description || metaDescription;
+        og_image = first?.image_url || null;
+        favicon = first?.favicon || null;
+        if (first?.translations?.schema_markup) {
           markUpSchema =
-            extractJSONFromMarkup(seoData?.[0]?.translations?.schema_markup) || "";
+            extractJSONFromMarkup(first.translations.schema_markup) || "";
         }
       }
       return {
