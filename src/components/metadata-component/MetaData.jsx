@@ -48,11 +48,11 @@ const MetaData = ({
   const isDynamicPlaceholder = /\[[^\]]+\]/.test(rawAsPath);
   const safePath = isDynamicPlaceholder ? "" : rawAsPath;
   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://new.soukday.ca").replace(/\/$/, "");
-  const cleanOgUrl = ogUrl && !/\[[^\]]+\]/.test(ogUrl) ? ogUrl : `${baseUrl}${safePath || "/"}`;
-  const resolvedCanonical =
-    canonicalUrl && !/\[[^\]]+\]/.test(canonicalUrl)
-      ? canonicalUrl
-      : `${baseUrl}${safePath || "/"}`;
+  const hasBadUrl = (u) => !u || /\[[^\]]+\]|\/undefined(?:\/|$|\?)/.test(u);
+  const cleanOgUrl = !hasBadUrl(ogUrl) ? ogUrl : `${baseUrl}${safePath || "/"}`;
+  const resolvedCanonical = !hasBadUrl(canonicalUrl)
+    ? canonicalUrl
+    : `${baseUrl}${safePath || "/"}`;
 
   let finalFavicon =
     favicon == "" || favicon == undefined ? setting?.favicon : favicon;

@@ -837,7 +837,7 @@ const ProductDetail = ({ slug: propSlug }) => {
                               : "Show more"}
                           </button>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div className="grid grid-cols-2 gap-2.5">
                           <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs flex flex-col justify-center">
                             <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">
                               {isFrench ? "Format" : "Format"}
