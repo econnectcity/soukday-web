@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { LocalizedLink as Link } from '@/utils/localizedNav';
+import { LocalizedLink as Link, useLocalizedRouter } from '@/utils/localizedNav';
 import * as api from '@/api/apiRoutes';
 import { useTranslation } from '@/utils/translation';
 import {
@@ -22,6 +22,7 @@ import { getBlogCategoryName } from './blogHelpers';
 const BLOG_LIMIT = 8;
 
 const Blogs = () => {
+  const router = useLocalizedRouter();
   const { isFrench, currentCode } = useTranslation();
 
   const [blogs, setBlogs] = useState([]);
@@ -30,6 +31,14 @@ const Blogs = () => {
   const [tags, setTags] = useState([]);
 
   const [selectedCategory, setSelectedCategory] = useState(null);
+
+  // Sync optional ?category=<id> query param from blog detail breadcrumb/sub-nav
+  useEffect(() => {
+    const qCat = router.query?.category;
+    if (qCat && !Number.isNaN(Number(qCat))) {
+      setSelectedCategory(Number(qCat));
+    }
+  }, [router.query?.category]);
   const [selectedTag, setSelectedTag] = useState(null);
   const [searchInput, setSearchInput] = useState('');
   const [activeSearch, setActiveSearch] = useState('');
