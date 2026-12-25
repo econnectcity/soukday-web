@@ -6,7 +6,7 @@ import React from 'react'
 const index = () => {
     return (
         <>
-            <MetaData pageName="/sellers" title={`Sellers - ${process.env.NEXT_PUBLIC_META_TITLE}`} />
+            <MetaData pageName="/boutiques/" title={`Boutiques - ${process.env.NEXT_PUBLIC_META_TITLE}`} />
             <SellersPage />
         </>
     )

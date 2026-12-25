@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic'
 const index = () => {
     return (
         <div>
-            <MetaData pageName="/checkout" title={`Checkout - ${process.env.NEXT_PUBLIC_META_TITLE}`} />
+            <MetaData pageName="/commande/" title={`Commande - ${process.env.NEXT_PUBLIC_META_TITLE}`} />
             <CheckoutPage />
         </div>
     )
