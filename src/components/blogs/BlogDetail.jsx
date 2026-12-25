@@ -40,7 +40,25 @@ const BlogDetail = () => {
   const router = useLocalizedRouter();
   const { isFrench, currentCode } = useTranslation();
   const slugParam = router.query?.slug;
-  const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam;
+  const routeSlug = Array.isArray(slugParam) ? slugParam[0] : slugParam;
+  const [slug, setSlug] = useState(routeSlug || '');
+
+  useEffect(() => {
+    if (routeSlug) {
+      setSlug(String(routeSlug));
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      const m = window.location.pathname.match(/\/blog\/([^/?#]+)/i);
+      if (m && m[1]) {
+        try {
+          setSlug(decodeURIComponent(m[1]));
+        } catch (e) {
+          setSlug(m[1]);
+        }
+      }
+    }
+  }, [routeSlug, router.asPath]);
 
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);

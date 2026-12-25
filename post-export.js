@@ -77,7 +77,9 @@ const htaccessContent = `<IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Handle Next.js dynamic routes (product detail, categories, order details)
+  # Handle Next.js dynamic routes (product detail, categories, blog, order details)
+  RewriteRule ^blog/([^/]+)/?$ /blog/[slug].html [L]
+  RewriteRule ^blog/?$ /blogs.html [L]
   RewriteRule ^product/([^/]+)/?$ /product/[slug].html [L]
   RewriteRule ^product/?$ /products.html [L]
   RewriteRule ^categories/(.+)/?$ /categories/[...slug].html [L]
