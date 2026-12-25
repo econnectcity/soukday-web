@@ -63,10 +63,10 @@ const HomePageSlider = ({ slider }) => {
       router.push(`/produit/${slide.type_slug}/`);
     } else if (slide?.type === "category") {
       if (slide?.category_data?.has_child === true) {
-        router.push(`/categories/${slide?.type_slug}`);
+        router.push(`/categorie/${slide?.type_slug}/`);
       } else {
         dispatch(setFilterCategory({ data: slide?.type_id.toString() }));
-        router.push(`/products`);
+        router.push(`/produits/`);
       }
     }
   };

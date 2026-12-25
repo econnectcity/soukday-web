@@ -40,7 +40,7 @@ const SellerSlider = ({ sellers }) => {
                         <h2 className='textColor text-xl sm:text-3xl font-extrabold tracking-[2px] leading-[29px] m-0'>{t("shop_by")} {t("sellers")} </h2>
                         {sellers?.sellers?.length > 4 &&
                             <div className='flex gap-4 items-center flex-col md:flex-row'>
-                                <Link href={"/sellers"} className='hover:primaryColor'>{t("see_all")}</Link>
+                                <Link href={"/boutiques/"} className='hover:primaryColor'>{t("see_all")}</Link>
                                 <div className={` md:flex hidden gap-2 ${language?.type == "RTL" ? "flex-row-reverse" : ""}`}>
                                     <button className=' group seller-slider-prev  textColor swiperBorderColor rounded-full p-2 hover:primaryBackColor hover:text-white  transition-all duration-200 ease-linear hover:primaryBorder'><IoMdArrowBack className='swiperNavButtonColor group-hover:text-white transition-colors duration-200' size={20} /></button>
                                     <button className=' group seller-slider-next  textColor swiperBorderColor rounded-full p-2 hover:primaryBackColor hover:text-white  transition-all duration-200 ease-linear hover:primaryBorder'><IoMdArrowForward className='swiperNavButtonColor group-hover:text-white transition-colors duration-200' size={20} /></button>

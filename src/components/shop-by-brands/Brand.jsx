@@ -61,7 +61,7 @@ const Brands = () => {
 
   const handleBrandClick = (brand) => {
     dispatch(setFilterBrands({ data: [brand?.id] }));
-    router.push("/products");
+    router.push("/produits/");
   };
 
   const totalPages = Math.ceil(totalBrands / brandsPerPage);

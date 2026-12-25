@@ -72,43 +72,53 @@ const htaccessContent = `<IfModule mod_rewrite.c>
   RewriteRule ^robots\\.txt - [L]
   RewriteRule ^sitemap\\.xml - [L]
 
+  # 301 redirect legacy English public URLs to canonical French URLs (before -d check)
+  RewriteRule ^product/([^/]+)/?$ /produit/$1/ [R=301,L]
+  RewriteRule ^product/?$ /produits/ [R=301,L]
+  RewriteRule ^products/?$ /produits/ [R=301,L]
+  RewriteRule ^store/(.+?)/?$ /boutique/$1/ [R=301,L]
+  RewriteRule ^store/?$ /boutiques/ [R=301,L]
+  RewriteRule ^seller/(.+?)/?$ /boutique/$1/ [R=301,L]
+  RewriteRule ^seller/?$ /boutiques/ [R=301,L]
+  RewriteRule ^sellers/?$ /boutiques/ [R=301,L]
+  RewriteRule ^categories/(.+?)/?$ /categorie/$1/ [R=301,L]
+  RewriteRule ^categories/?$ /categorie/all/ [R=301,L]
+  RewriteRule ^category/(.+?)/?$ /categorie/$1/ [R=301,L]
+  RewriteRule ^category/?$ /categorie/all/ [R=301,L]
+  RewriteRule ^produit/?$ /produits/ [R=301,L]
+  RewriteRule ^boutique/?$ /boutiques/ [R=301,L]
+  RewriteRule ^categorie/?$ /categorie/all/ [R=301,L]
+  RewriteRule ^blog/?$ /blogs/ [R=301,L]
+
   # Serve existing file or directory directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Handle Next.js dynamic routes (French canonical URLs matching soukday.ca)
+  # Enforce trailing slash on canonical French dynamic routes
   RewriteCond %{REQUEST_URI} !/$
   RewriteRule ^produit/([^/]+)$ /produit/$1/ [R=301,L]
-  RewriteRule ^produit/([^/]+)/$ /produit/[slug].html [L]
-  RewriteRule ^produit/?$ /products.html [L]
-
   RewriteCond %{REQUEST_URI} !/$
   RewriteRule ^boutique/(.+)$ /boutique/$1/ [R=301,L]
-  RewriteRule ^boutique/(.+)/$ /boutique/[...slug].html [L]
-  RewriteRule ^boutique/?$ /sellers.html [L]
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^categorie/(.+)$ /categorie/$1/ [R=301,L]
 
-  # 301 redirect legacy English product & store URLs to French canonical URLs
-  RewriteRule ^product/([^/]+)/?$ /produit/$1/ [R=301,L]
-  RewriteRule ^product/?$ /products.html [L]
-  RewriteRule ^store/(.+?)/?$ /boutique/$1/ [R=301,L]
-  RewriteRule ^store/?$ /sellers.html [L]
-  RewriteRule ^seller/(.+?)/?$ /boutique/$1/ [R=301,L]
-  RewriteRule ^seller/?$ /sellers.html [L]
+  # Handle Next.js dynamic routes (trailingSlash: true exports */index.html)
+  RewriteRule ^produit/([^/]+)/$ /produit/[slug]/index.html [L]
+  RewriteRule ^produit/?$ /produits/index.html [L]
+  RewriteRule ^boutique/(.+)/$ /boutique/[...slug]/index.html [L]
+  RewriteRule ^boutique/?$ /boutiques/index.html [L]
+  RewriteRule ^categorie/(.+)/$ /categorie/[...slug]/index.html [L]
+  RewriteRule ^categorie/?$ /categorie/[...slug]/index.html [L]
+  RewriteRule ^blog/([^/]+)/?$ /blog/[slug]/index.html [L]
+  RewriteRule ^order-detail/([^/]+)/?$ /order-detail/[orderid]/index.html [L]
+  RewriteRule ^order-detail/?$ /order-detail/index.html [L]
+  RewriteRule ^profile/orderhistory/([^/]+)/?$ /profile/orderhistory/[orderid]/index.html [L]
+  RewriteRule ^profile/orderhistory/?$ /profile/orderhistory/index.html [L]
 
-  # Blog, categories & order dynamic routes
-  RewriteRule ^blog/([^/]+)/?$ /blog/[slug].html [L]
-  RewriteRule ^blog/?$ /blogs.html [L]
-  RewriteRule ^categories/(.+)/?$ /categories/[...slug].html [L]
-  RewriteRule ^categories/?$ /404.html [L]
-  RewriteRule ^category/(.+)/?$ /category/[...slug].html [L]
-  RewriteRule ^category/?$ /404.html [L]
-  RewriteRule ^order-detail/([^/]+)/?$ /order-detail/[orderid].html [L]
-  RewriteRule ^order-detail/?$ /order-detail.html [L]
-  RewriteRule ^profile/orderhistory/([^/]+)/?$ /profile/orderhistory/[orderid].html [L]
-  RewriteRule ^profile/orderhistory/?$ /profile/orderhistory.html [L]
-
-  # Route matching .html static pages if they exist
+  # Route matching directory index.html or .html static pages if they exist
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.*)$ /$1/index.html [L]
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(.*)$ /$1.html [L]
 

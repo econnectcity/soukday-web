@@ -90,7 +90,7 @@ const Layout = ({ children, hideHeader = false, hideFooter = false }) => {
     if (
       typeof window !== "undefined" &&
       !window.__sdPaymentFetched &&
-      (p.startsWith("/checkout") || p.startsWith("/profile"))
+      (p.startsWith("/checkout") || p.startsWith("/commande") || p.startsWith("/profile"))
     ) {
       window.__sdPaymentFetched = true;
       fetchPaymentSetting();

@@ -33,13 +33,13 @@ const BreadCrumb = ({ title }) => {
 
   const handleNotFoundRoutes = (href) => {
     if (href === "/product") {
-      return router.push("/products");
+      return router.push("/produits/");
     }
     if (href == "/blog") {
       return router.push("/blogs");
     }
     if (href === "/categories") {
-      return router.push("/categories/all");
+      return router.push("/categorie/all/");
     }
     const notFound = notFoundRoute.includes(href);
     if (notFound) {

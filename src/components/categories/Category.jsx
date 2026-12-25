@@ -90,7 +90,7 @@ const Category = () => {
 
   const handleCategoryClick = (category) => {
     // Navigate to the SEO-friendly category detail page
-    router.push(`/categories/${category.slug}`);
+    router.push(`/categorie/${category.slug}/`);
   };
 
   useEffect(() => {

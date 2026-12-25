@@ -15,7 +15,7 @@ const withAuth = (WrappedComponent) => {
             if (!setting) {
                 return;
             }
-            const privateRoutes = ['/profile', '/checkout', '/profile/address', '/profile/activeorders', '/profile/orderhistory', '/profile/wishlist', '/profile/wallethistory', "/profile/transaction", '/profile/notifications', '/profile/subscription'];
+            const privateRoutes = ['/profile', '/checkout', '/commande', '/profile/address', '/profile/activeorders', '/profile/orderhistory', '/profile/wishlist', '/profile/wallethistory', "/profile/transaction", '/profile/notifications', '/profile/subscription'];
             const isPrivateRoute = privateRoutes.includes(router.pathname);
             const isGuestCheckout =
                 Number(setting?.guest_checkout) === 1 ||
@@ -23,11 +23,11 @@ const withAuth = (WrappedComponent) => {
                 setting?.guest_checkout === true ||
                 setting?.guest_cart === true;
 
-            if (router.pathname === '/checkout' && !user?.jwtToken) {
+            if ((router.pathname === '/checkout' || router.pathname === '/commande') && !user?.jwtToken) {
                 if (isGuestCheckout) {
                     setIsAuthorized(true);
                 } else {
-                    router.push("/cart");
+                    router.push("/panier/");
                 }
             } else if (isPrivateRoute && !user?.jwtToken) {
                 router.push("/");

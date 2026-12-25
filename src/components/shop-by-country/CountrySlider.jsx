@@ -21,7 +21,7 @@ const CountrySlider = ({ countries }) => {
     const handleCountryClick = (country) => {
         dispatch(setFilterByCountry({ data: country?.id }));
         dispatch(setListingSource({ data: "all" }));
-        router.push(`/products`)
+        router.push(`/produits/`)
     }
 
     const language = useSelector(state => state.Language.selectedLanguage)

@@ -33,7 +33,7 @@ const CategoryFlowBreadcrumb = () => {
     dispatch(setCategoryBreadcrumb({ data: newBreadcrumb }));
 
     router.push({
-    pathname: "/products",
+    pathname: "/produits/",
     query: {
       category: cat.slug,
       category_id: cat.id,

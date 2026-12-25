@@ -247,7 +247,7 @@ const Cart = () => {
               </p>
               <button
                 onClick={() => {
-                  router.push("/products")
+                  router.push("/produits/")
                   dispatch(clearAllFilter());
                   setShowCouponCode(false);
                   dispatch(clearCartPromo());

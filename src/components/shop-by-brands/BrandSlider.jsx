@@ -26,7 +26,7 @@ const BrandSlider = ({ brands }) => {
     const handleBrandClick = (brand) => {
         dispatch(setFilterBrands({ data: [brand?.id] }))
         dispatch(setListingSource({ data: "all" }));
-        router.push(`/products`)
+        router.push(`/produits/`)
     }
 
     return (

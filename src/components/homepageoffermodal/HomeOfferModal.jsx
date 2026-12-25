@@ -74,7 +74,7 @@ const HomeOfferModal = () => {
       e.preventDefault(); // Stop the <LocalizedLink> from navigating to "#"
       handleClose();
       // Category browsing now lives on the SEO-friendly /categories/<slug> page.
-      router.push(`/categories/${slug}`);
+      router.push(`/categorie/${slug}/`);
     } else {
       // For products and external URLs, just close the modal and let <LocalizedLink> do its job
       handleClose();

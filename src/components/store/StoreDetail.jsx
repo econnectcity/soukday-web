@@ -799,7 +799,7 @@ export default function StoreDetail() {
               </Link>
 
               <Link
-                href="/sellers"
+                href="/boutiques/"
                 onClick={() => setIsSidebarMenuOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-stone-50 transition-colors"
               >
@@ -817,7 +817,7 @@ export default function StoreDetail() {
               </Link>
 
               <Link
-                href="/categories/all"
+                href="/categorie/all/"
                 onClick={() => setIsSidebarMenuOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-stone-50 transition-colors"
               >
@@ -1145,7 +1145,7 @@ export default function StoreDetail() {
                             : `This store (${storeName}) has not yet configured a product catalog in the administration.`)}
                     </p>
                     <Link
-                      href="/sellers"
+                      href="/boutiques/"
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F68B62] hover:bg-[#e07750] text-white text-xs font-bold transition-all shadow-md shadow-[#F68B62]/25 cursor-pointer"
                     >
                       <StoreIcon className="w-4 h-4" />

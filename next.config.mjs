@@ -3,6 +3,7 @@ import fs from 'fs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  trailingSlash: true,
   productionBrowserSourceMaps: false,
   poweredByHeader: false,
   images: {

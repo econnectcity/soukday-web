@@ -176,15 +176,15 @@ export default function Header() {
     dispatch(setFilterSearch({ data: clean }));
     setShowSuggestions(false);
 
-    if (router?.pathname !== '/products') {
+    if (router?.pathname !== '/produits' && router?.pathname !== '/products') {
       router.push({
-        pathname: '/products',
+        pathname: '/produits/',
         query: clean ? { search: clean } : {},
       });
     } else {
       router.push(
         {
-          pathname: '/products',
+          pathname: '/produits/',
           query: clean ? { search: clean } : {},
         },
         undefined,
@@ -199,8 +199,8 @@ export default function Header() {
     setShowSuggestions(false);
     setSuggestions([]);
     setStoreSuggestions([]);
-    if (router?.pathname === '/products') {
-      router.push({ pathname: '/products' }, undefined, { shallow: true });
+    if (router?.pathname === '/produits' || router?.pathname === '/products') {
+      router.push({ pathname: '/produits/' }, undefined, { shallow: true });
     }
   };
 
@@ -455,7 +455,7 @@ export default function Header() {
                         {storeSuggestions.map((st) => (
                           <Link
                             key={st.id}
-                            href="/sellers"
+                            href="/boutiques/"
                             onClick={() => setShowSuggestions(false)}
                             className="flex items-center justify-between p-2 rounded-xl hover:bg-[#FCEFEA]/60 transition-colors group cursor-pointer"
                           >

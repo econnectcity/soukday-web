@@ -52,7 +52,7 @@ const SearchComponent = ({
 
   const handleSearchItemClick = async () => {
     dispatch(setFilterCategory({ data: filter?.searchedCategory }));
-    router.push("/products");
+    router.push("/produits/");
   };
 
   return (
@@ -123,11 +123,11 @@ const SearchComponent = ({
                       md:z-10 md:bodyBackgroundColor md:top-12 md:left-0 shadow-[0_0_16px_gray]
                     "
           >
-            {(router?.pathname !== "/products" && filter?.search) &&
+            {(router?.pathname !== "/produits" && router?.pathname !== "/products" && filter?.search) &&
               filter?.search_product?.map((product, idx) => (
                 <SearchProductCard key={idx} product={product} />
               ))}
-            {router?.pathname !== "/products" &&
+            {router?.pathname !== "/produits" && router?.pathname !== "/products" &&
               !isSuggLoading &&
               filter?.search &&
               filter?.search_product?.length === 0 && (

@@ -575,7 +575,7 @@ const BlogDetail = () => {
                       : 'Everything you need delivered right to your door'}
                   </h2>
                   <Link
-                    href="/sellers"
+                    href="/boutiques/"
                     className="inline-flex items-center justify-center px-7 py-2.5 rounded-full bg-[#F68B62] hover:bg-[#e07750] active:scale-95 text-white text-sm font-bold transition-all shadow-sm"
                   >
                     {isFrench ? 'Magasiner' : 'Shop now'}

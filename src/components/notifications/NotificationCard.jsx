@@ -14,7 +14,7 @@ const NotificationCard = ({ notification }) => {
   const handleCategoryNotificationClick = (notification) => {
     if (notification?.type === "category") {
       dispatch(setFilterCategory({ data: `${catId},` }));
-      router.push("/products");
+      router.push("/produits/");
     } else if (notification?.type === "product") {
       router.push(`/products/${notification?.type_id}`);
     } else if (notification?.type === "url") {

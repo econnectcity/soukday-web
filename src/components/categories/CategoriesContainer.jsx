@@ -32,7 +32,7 @@ const CategoriesContainer = ({ categories }) => {
 
   const handleCategoryClick = (category) => {
     // Navigate to the SEO-friendly category detail page
-    router.push(`/categories/${category.slug}`);
+    router.push(`/categorie/${category.slug}/`);
   };
 
   useEffect(() => {
@@ -54,7 +54,7 @@ const CategoriesContainer = ({ categories }) => {
           </h2>
           <LocalizedLink
             className="text-nowrap SecondaryTextColor hover:primaryColor text-base font-medium"
-            href="/categories/all"
+            href="/categorie/all/"
           >
             {t("see_all")}
           </LocalizedLink>

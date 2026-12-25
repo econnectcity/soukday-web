@@ -90,7 +90,7 @@ const CartDrawer = ({ showCart, setShowCart, setMobileActiveKey }) => {
     if (redirectToCartOnLogin && user?.jwtToken) {
       setRedirectToCartOnLogin(false);
       setShowLogin(false);
-      router.push("/cart");
+      router.push("/panier/");
     }
   }, [user?.jwtToken, redirectToCartOnLogin]);
 
@@ -213,7 +213,7 @@ const CartDrawer = ({ showCart, setShowCart, setMobileActiveKey }) => {
       return;
     }
     setShowCart(false);
-    router.push("/checkout");
+    router.push("/commande/");
   };
 
   const isCouponApplied = cart?.promo_code != null;
@@ -354,7 +354,7 @@ const CartDrawer = ({ showCart, setShowCart, setMobileActiveKey }) => {
                   </button>
                   <button
                     className="w-full py-2 border rounded-md font-medium cardBorder"
-                    onClick={() => router.push("/cart")}
+                    onClick={() => router.push("/panier/")}
                   >
                     {t("view_cart")}
                   </button>
@@ -379,7 +379,7 @@ const CartDrawer = ({ showCart, setShowCart, setMobileActiveKey }) => {
                   {t("empty_cart_list_description")}
                 </p>
                 <LocalizedLink
-                  href="/products"
+                  href="/produits/"
                   className="primaryBackColor text-white font-bold p-1 rounded-sm"
                   onClick={handleShopNow}
                 >

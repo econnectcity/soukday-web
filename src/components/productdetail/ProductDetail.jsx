@@ -516,7 +516,7 @@ const ProductDetail = ({ slug: propSlug }) => {
 
   const handleProductListNavigation = (sellerId) => {
     dispatch(clearAllFilter());
-    router.push(`/products`);
+    router.push(`/produits/`);
     dispatch(setFilterBySeller({ data: sellerId }));
   };
 
@@ -665,14 +665,14 @@ const ProductDetail = ({ slug: propSlug }) => {
                     {isFrench ? "Accueil" : "Home"}
                   </LocalizedLink>
                   <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                  <LocalizedLink href="/products" className="hover:text-stone-900 transition-colors">
+                  <LocalizedLink href="/produits/" className="hover:text-stone-900 transition-colors">
                     {isFrench ? "Rayons" : "Aisles"}
                   </LocalizedLink>
                   {categoryName && (
                     <>
                       <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                       <LocalizedLink
-                        href={`/categories/${categorySlug || ''}`}
+                        href={`/categorie/${categorySlug || ''}`}
                         className="hover:text-stone-900 transition-colors"
                       >
                         {categoryName}
@@ -837,38 +837,38 @@ const ProductDetail = ({ slug: propSlug }) => {
                               : "Show more"}
                           </button>
                         </div>
-                        <div className="grid grid-cols-4 gap-2">
-                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs flex flex-col justify-center">
                             <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">
                               {isFrench ? "Format" : "Format"}
                             </div>
-                            <div className="text-xs sm:text-sm font-black text-stone-900 mt-0.5 truncate">
+                            <div className="text-xs font-black text-stone-900 mt-0.5 leading-tight break-words">
                               {selectVariant?.measurement} {selectVariant?.stock_unit_name || selectVariant?.unit?.translations?.short_code || ''}
                             </div>
                           </div>
-                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs">
+                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs flex flex-col justify-center">
                             <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">
                               {isFrench ? "Rayon" : "Aisle"}
                             </div>
-                            <div className="text-xs sm:text-sm font-black text-stone-900 mt-0.5 truncate">
+                            <div className="text-xs font-black text-stone-900 mt-0.5 leading-tight break-words">
                               {categoryName}
                             </div>
                           </div>
-                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs">
+                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs flex flex-col justify-center">
                             <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">
                               {isFrench ? "Qualité" : "Standard"}
                             </div>
-                            <div className="text-xs sm:text-sm font-black text-stone-900 mt-0.5 truncate">
+                            <div className="text-xs font-black text-stone-900 mt-0.5 leading-tight break-words">
                               {product?.indicator == 1
                                 ? isFrench ? "Végétarien" : "Vegetarian"
                                 : isFrench ? "100% Halal" : "100% Halal"}
                             </div>
                           </div>
-                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs">
+                          <div className="bg-white rounded-xl p-2 text-center border border-stone-200/70 shadow-2xs flex flex-col justify-center">
                             <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">
                               {isFrench ? "Garantie" : "Policy"}
                             </div>
-                            <div className="text-xs sm:text-sm font-black text-stone-900 mt-0.5 truncate">
+                            <div className="text-xs font-black text-stone-900 mt-0.5 leading-tight break-words">
                               {product?.return_status == 1
                                 ? `${product.return_days} ${isFrench ? 'j. retour' : 'd. return'}`
                                 : isFrench ? "Fraîcheur" : "Freshness"}
@@ -965,13 +965,13 @@ const ProductDetail = ({ slug: propSlug }) => {
                             )}
                           </div>
 
-                          <div className="min-w-0">
-                            <h2 className="font-extrabold text-stone-900 text-base sm:text-lg leading-tight truncate">
+                          <div className="min-w-0 flex-1">
+                            <h2 className="font-extrabold text-stone-900 text-base sm:text-lg leading-snug break-words">
                               {storeName}
                             </h2>
                             {/* Delivery Information: Only show if customer has address! */}
                             {hasCustomerAddress ? (
-                              <div className="flex items-center gap-1.5 text-xs text-stone-600 font-medium mt-1">
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-stone-600 font-medium mt-1">
                                 <span className="text-[#F68B62] font-bold flex items-center gap-0.5">
                                   ⚡ {isFrench ? `Livraison à ${selectedAddress.city}` : `Delivery to ${selectedAddress.city}`}
                                 </span>
@@ -986,11 +986,11 @@ const ProductDetail = ({ slug: propSlug }) => {
                               <button
                                 type="button"
                                 onClick={() => setIsAddressModalOpen && setIsAddressModalOpen(true)}
-                                className="text-xs text-stone-500 hover:text-[#F68B62] font-semibold flex items-center gap-1 mt-1 text-left transition-colors group"
+                                className="text-xs text-stone-500 hover:text-[#F68B62] font-semibold flex items-start gap-1 mt-1 text-left transition-colors group leading-snug"
                               >
-                                <span>📍</span>
+                                <span className="shrink-0">📍</span>
                                 <span className="underline group-hover:text-[#F68B62]">
-                                  {isFrench ? "Choisir une adresse de livraison" : "Select delivery address"}
+                                  {isFrench ? "Choisir une adresse" : "Select delivery address"}
                                 </span>
                               </button>
                             )}
@@ -1059,7 +1059,7 @@ const ProductDetail = ({ slug: propSlug }) => {
                               </div>
                             </div>
                             <LocalizedLink
-                              href={`/products?search=${encodeURIComponent(product?.name || "")}`}
+                              href={`/produits/?search=${encodeURIComponent(product?.name || "")}`}
                               className="text-xs font-bold text-stone-600 hover:text-stone-900 underline"
                             >
                               {isFrench ? "Voir tout" : "View all"}

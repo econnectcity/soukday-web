@@ -762,7 +762,7 @@ export default function CategoryDetail() {
                 <span>{isFrench ? 'Accueil' : 'Home'}</span>
               </Link>
               <Link
-                href="/sellers"
+                href="/boutiques/"
                 onClick={() => setIsSidebarMenuOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-stone-50 transition-colors"
               >
@@ -778,7 +778,7 @@ export default function CategoryDetail() {
                 <span>{isFrench ? 'Toute l’épicerie Soukday' : 'All Soukday Grocery'}</span>
               </Link>
               <Link
-                href="/categories/all"
+                href="/categorie/all/"
                 onClick={() => setIsSidebarMenuOpen(false)}
                 className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-stone-50 transition-colors"
               >
@@ -925,7 +925,7 @@ export default function CategoryDetail() {
               </h2>
               <div className="space-y-1">
                 <Link
-                  href="/categories/all"
+                  href="/categorie/all/"
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isAll
                       ? 'bg-[#F68B62] text-white shadow-md shadow-[#F68B62]/35 scale-[1.01]'
@@ -947,7 +947,7 @@ export default function CategoryDetail() {
                   return (
                     <Link
                       key={cat.slug}
-                      href={`/categories/${cat.slug}`}
+                      href={`/categorie/${cat.slug}/`}
                       className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         isActive
                           ? 'bg-[#F68B62] text-white shadow-md shadow-[#F68B62]/35 scale-[1.01]'
@@ -1027,7 +1027,7 @@ export default function CategoryDetail() {
                 return (
                   <Link
                     key={cat.slug}
-                    href={`/categories/${cat.slug}`}
+                    href={`/categorie/${cat.slug}/`}
                     className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                       isActive
                         ? 'bg-[#F68B62] text-white shadow-sm'
@@ -1204,7 +1204,7 @@ export default function CategoryDetail() {
                       </button>
                     ) : (
                       <Link
-                        href="/sellers"
+                        href="/boutiques/"
                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F68B62] hover:bg-[#e07750] text-white text-xs font-bold transition-all shadow-md shadow-[#F68B62]/25 cursor-pointer"
                       >
                         <StoreIcon className="w-4 h-4" />

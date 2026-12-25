@@ -353,7 +353,7 @@ const Blogs = () => {
                     </button>
                   ) : (
                     <Link
-                      href="/sellers"
+                      href="/boutiques/"
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F68B62] hover:bg-[#e07750] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#F68B62]/25 transition-all"
                     >
                       <StoreIcon className="w-4 h-4" />

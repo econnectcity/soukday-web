@@ -306,7 +306,7 @@ const Products = () => {
     if (!router.isReady) return;
     const { source, category: slug_from_url } = router.query;
     if (source === "category" && slug_from_url) {
-      router.replace(`/categories/${slug_from_url}`);
+      router.replace(`/categorie/${slug_from_url}/`);
     }
   }, [router.isReady, router.query]);
 

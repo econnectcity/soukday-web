@@ -13,10 +13,10 @@ const HomeOfferSection = ({ offer }) => {
       router.push(`/produit/${offer?.product?.slug}/`);
     } else if (offer?.type == "category") {
       if (offer?.category?.has_child == true) {
-        router.push(`/categories/${offer?.type_slug}`);
+        router.push(`/categorie/${offer?.type_slug}/`);
       } else {
         dispatch(setFilterCategory({ data: offer?.category?.id.toString() }));
-        router.push(`/products`);
+        router.push(`/produits/`);
       }
     } else if (offer?.offer_url) {
       window.open(offer?.offer_url, "_blank");

@@ -408,7 +408,7 @@ export default function CartDrawer() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => { setIsCartOpen(false); router.push('/cart'); }}
+                  onClick={() => { setIsCartOpen(false); router.push('/panier/'); }}
                   className="py-3 px-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5 text-stone-600" />
@@ -424,9 +424,9 @@ export default function CartDrawer() {
                       setting?.guest_checkout === true ||
                       setting?.guest_cart === true;
                     if (!user?.jwtToken && !isGuestCheckout) {
-                      router.push('/cart');
+                      router.push('/panier/');
                     } else {
-                      router.push('/checkout');
+                      router.push('/commande/');
                     }
                   }}
                   className="py-3 px-3 rounded-2xl bg-[#F68B62] hover:bg-[#e07750] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#F68B62]/25 active:scale-95 transition-all cursor-pointer"

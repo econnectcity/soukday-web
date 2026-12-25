@@ -39,7 +39,7 @@ export default function CategorySlider({ categories = [], hasSelectedAddress = f
       router.push('/products');
     } else {
       setSelectedCategory(catSlug);
-      router.push(`/categories/${catSlug}`);
+      router.push(`/categorie/${catSlug}/`);
     }
   };
 

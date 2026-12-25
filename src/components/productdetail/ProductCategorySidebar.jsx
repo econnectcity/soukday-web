@@ -91,7 +91,7 @@ export default function ProductCategorySidebar({ activeCategorySlug, activeCateg
                   }`}
                 >
                   <LocalizedLink
-                    href={`/categories/${cat.slug}`}
+                    href={`/categorie/${cat.slug}/`}
                     className="flex items-center gap-2.5 flex-1 min-w-0"
                   >
                     <span className="text-base shrink-0 group-hover:scale-110 transition-transform">
@@ -126,7 +126,7 @@ export default function ProductCategorySidebar({ activeCategorySlug, activeCateg
                       return (
                         <LocalizedLink
                           key={sub.id}
-                          href={`/categories/${sub.slug}`}
+                          href={`/categorie/${sub.slug}/`}
                           className={`block py-1 px-2 rounded-lg text-xs transition-colors ${
                             isSubActive
                               ? 'text-[#F68B62] font-extrabold bg-[#FCEFEA]/60'
@@ -148,7 +148,7 @@ export default function ProductCategorySidebar({ activeCategorySlug, activeCateg
       {/* Footer link to full shop */}
       <div className="p-3 bg-stone-50/80 border-t border-stone-100">
         <LocalizedLink
-          href="/products"
+          href="/produits/"
           className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-bold text-xs shadow-2xs transition-all"
         >
           <span>{isFrench ? 'Voir tous les produits' : 'View all products'}</span>

@@ -40,15 +40,19 @@ const MetaData = ({
 }) => {
   const setting = useSelector((state) => state.Setting.setting);
   const selectedLanguage = useSelector((state) => state.Language.selectedLanguage);
-  const language = selectedLanguage?.code || "en";
+  const language = (selectedLanguage?.code || "fr").toLowerCase();
   const router = useRouter();
 
-  // Self-referencing canonical = the actual page URL (keeps ?module_id and ?lang
-  // so canonical and the real URL match). A page can still override via the
-  // canonicalUrl prop. Hash fragments are stripped.
-  const asPath = (router?.asPath || pageName || "").split("#")[0];
+  // Self-referencing canonical = actual resolved URL (never emit literal [slug] / [...slug]).
+  const rawAsPath = (router?.asPath || pageName || "/").split("#")[0];
+  const isDynamicPlaceholder = /\[[^\]]+\]/.test(rawAsPath);
+  const safePath = isDynamicPlaceholder ? "" : rawAsPath;
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://new.soukday.ca").replace(/\/$/, "");
+  const cleanOgUrl = ogUrl && !/\[[^\]]+\]/.test(ogUrl) ? ogUrl : `${baseUrl}${safePath || "/"}`;
   const resolvedCanonical =
-    canonicalUrl || `${process.env.NEXT_PUBLIC_BASE_URL}${asPath}`;
+    canonicalUrl && !/\[[^\]]+\]/.test(canonicalUrl)
+      ? canonicalUrl
+      : `${baseUrl}${safePath || "/"}`;
 
   let finalFavicon =
     favicon == "" || favicon == undefined ? setting?.favicon : favicon;
@@ -75,9 +79,9 @@ const MetaData = ({
 
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:url" content={ogUrl} />
+      <meta property="og:url" content={cleanOgUrl} />
       <meta property="og:site_name" content={siteName} />
-      <meta property="og:locale" content="en_US" />
+      <meta property="og:locale" content={language === "en" ? "en_CA" : "fr_CA"} />
 
       {/* Twitter */}
       <meta name="twitter:card" content={twitterCard} />

@@ -123,10 +123,11 @@ export default function SoukdaySidebarDrawer({
             </Link>
 
             <Link
-              href="/sellers"
+              href="/boutiques/"
               onClick={onClose}
               className={navLinkClass(
                 pathname.startsWith('/sellers') ||
+                  pathname.startsWith('/boutiques') ||
                   pathname.startsWith('/store') ||
                   pathname.startsWith('/boutique')
               )}
@@ -145,9 +146,11 @@ export default function SoukdaySidebarDrawer({
             </Link>
 
             <Link
-              href="/categories/all"
+              href="/categorie/all/"
               onClick={onClose}
-              className={navLinkClass(pathname.startsWith('/categories'))}
+              className={navLinkClass(
+                pathname.startsWith('/categories') || pathname.startsWith('/categorie')
+              )}
             >
               <ShoppingBag className="w-4 h-4 text-stone-500" />
               <span>{isFrench ? 'Tous les rayons' : 'All Aisles'}</span>

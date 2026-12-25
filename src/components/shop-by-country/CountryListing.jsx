@@ -50,7 +50,7 @@ const CountryListing = () => {
 
     const handleCountryClick = (country) => {
         dispatch(setFilterByCountry({ data: country?.id }));
-        router.push(`/products`)
+        router.push(`/produits/`)
     }
 
     return (

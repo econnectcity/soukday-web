@@ -116,22 +116,22 @@ export default function Footer() {
               </div>
               <ul className="space-y-2 text-stone-400">
                 <li>
-                  <Link href="/products?category=epicerie-maghrebine" className="hover:text-white transition-colors">
+                  <Link href="/produits/?category=epicerie-maghrebine" className="hover:text-white transition-colors">
                     Épicerie maghrébine
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products?category=viande-et-poulet-halal" className="hover:text-white transition-colors">
+                  <Link href="/produits/?category=viande-et-poulet-halal" className="hover:text-white transition-colors">
                     Viande et poulet Halal
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products?category=boulangerie-et-patisseries" className="hover:text-white transition-colors">
+                  <Link href="/produits/?category=boulangerie-et-patisseries" className="hover:text-white transition-colors">
                     Boulangerie et pâtisseries
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products?category=services-traiteurs" className="hover:text-white transition-colors">
+                  <Link href="/produits/?category=services-traiteurs" className="hover:text-white transition-colors">
                     Services traiteurs
                   </Link>
                 </li>
@@ -145,22 +145,22 @@ export default function Footer() {
               </div>
               <ul className="space-y-2 text-stone-400">
                 <li>
-                  <Link href="/epicerie-soukday" className="hover:text-white transition-colors text-[#F68B62] font-semibold">
+                  <Link href="/epicerie-soukday/" className="hover:text-white transition-colors text-[#F68B62] font-semibold">
                     Épicerie directe Soukday
                   </Link>
                 </li>
                 <li>
-                  <Link href="/epicerie-soukday" className="hover:text-white transition-colors">
+                  <Link href="/epicerie-soukday/" className="hover:text-white transition-colors">
                     Expédition Canada & USA
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products" className="hover:text-white transition-colors">
+                  <Link href="/produits/" className="hover:text-white transition-colors">
                     Tous nos produits
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sellers" className="hover:text-white transition-colors">
+                  <Link href="/boutiques/" className="hover:text-white transition-colors">
                     Tous nos commerces
                   </Link>
                 </li>

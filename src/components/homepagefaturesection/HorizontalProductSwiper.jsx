@@ -34,7 +34,7 @@ const HorizontalProductSwiper = ({ section, index }) => {
     const handleViewAll = () => {
         dispatch(setFilterSection({ data: section?.id }))
         dispatch(setListingSource({ data: "all" }));
-        router.push("/products")
+        router.push("/produits/")
     }
 
     return (

@@ -1,4 +1,4 @@
-﻿import { t } from "@/utils/translation";
+import { t } from "@/utils/translation";
 import React from "react";
 import { MdOutlineCelebration } from "react-icons/md";
 import { useSelector, useDispatch } from "react-redux";
@@ -50,11 +50,11 @@ const CartCouponCard = ({
       toast.error(t("prescription_required_message"));
       return;
     }
-    router.push("/checkout");
+    router.push("/commande/");
   };
 
   const handleToProducts = () => {
-    router.push("/products");
+    router.push("/produits/");
   };
 
   const cartTotlaWithDiscount =
