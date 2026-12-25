@@ -164,14 +164,14 @@ export const onMessageListener = () => {
 export const getRedirectUrl = (data) => {
   const { type, id,type_slug } = data || {};
   const base = typeof window !== "undefined" ? window.location.origin : "";
-  const productRequestURL = type_slug == "" ? `${base}/profile/requested-products` : `${base}/product/${type_slug}`;
+  const productRequestURL = type_slug == "" ? `${base}/profile/requested-products` : `${base}/produit/${type_slug}/`;
 
 
   switch (type) {
     case "order":
       return `${base}/order-detail/${id}`;
     case "product":
-      return `${base}/product/${type_slug}`;
+      return `${base}/produit/${type_slug}/`;
     case "category":
       return `${base}/categories/all`;
     case "cart":

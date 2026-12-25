@@ -1351,7 +1351,7 @@ export default function CategoryDetail() {
         {/* Top Image + Floating Orange "+ Ajouter" button */}
         <div className="relative w-full h-24 sm:h-28 rounded-xl overflow-hidden bg-white mb-1.5 flex items-center justify-center">
           <Link
-            href={`/product/${productSlug}`}
+            href={`/produit/${productSlug}/`}
             className="w-full h-full flex items-center justify-center cursor-pointer"
           >
             <img
@@ -1433,7 +1433,7 @@ export default function CategoryDetail() {
 
         {/* Product Details (Exact StoreDetail.jsx order) */}
         <div className="flex flex-col">
-          <Link href={`/product/${productSlug}`} className="block group/link cursor-pointer">
+          <Link href={`/produit/${productSlug}/`} className="block group/link cursor-pointer">
             {/* Superscript price: e.g. 11^50 $ */}
             <div className="flex items-baseline gap-1 leading-none">
               <span className="text-base sm:text-lg font-black text-stone-900 tracking-tight group-hover/link:text-[#F68B62] transition-colors">

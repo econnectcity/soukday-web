@@ -63,7 +63,7 @@ const HomeOfferModal = () => {
 
 
   const getHref = () => {
-    if (type === "product" && slug) return `/product/${slug}`;
+    if (type === "product" && slug) return `/produit/${slug}/`;
     if (type === "popup_url" && url) return url;
     return "#"; 
   };

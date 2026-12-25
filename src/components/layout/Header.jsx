@@ -496,7 +496,7 @@ export default function Header() {
                         {suggestions.map((prod) => (
                           <Link
                             key={prod.id || prod.slug}
-                            href={`/product/${prod.slug}`}
+                            href={`/produit/${prod.slug}/`}
                             onClick={() => {
                               setShowSuggestions(false);
                             }}

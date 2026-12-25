@@ -60,7 +60,7 @@ const HomePageSlider = ({ slider }) => {
     if (slide?.type === "slider_url") {
       window.open(slide?.slider_url, "_blank");
     } else if (slide?.type === "product") {
-      router.push(`/product/${slide.type_slug}`);
+      router.push(`/produit/${slide.type_slug}/`);
     } else if (slide?.type === "category") {
       if (slide?.category_data?.has_child === true) {
         router.push(`/categories/${slide?.type_slug}`);

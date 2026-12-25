@@ -75,7 +75,11 @@ const ProductDetail = ({ slug: propSlug }) => {
   const dispatch = useDispatch();
   const router = useLocalizedRouter();
   const { slug, isMobile, module: urlModuleSlug } = router.query || {};
-  const rawSlug = propSlug || slug || (typeof window !== "undefined" ? window.location.pathname.split("/product/")[1]?.split("/")[0]?.split("?")[0] : "");
+  const pathMatch =
+    typeof window !== "undefined"
+      ? window.location.pathname.match(/\/(?:produit|product)\/([^/?#]+)/i)
+      : null;
+  const rawSlug = propSlug || slug || (pathMatch?.[1] ?? "");
   const effectiveSlug = rawSlug ? decodeURIComponent(rawSlug).trim() : "";
   const pathname = usePathname();
   const city = useSelector((state) => state.City.city);
@@ -806,7 +810,7 @@ const ProductDetail = ({ slug: propSlug }) => {
                       {/* Shop All Store Link */}
                       <div>
                         <LocalizedLink
-                          href={isSoukdayVendor ? "/epicerie-soukday" : `/store/${product?.seller?.slug || String(storeName).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "store"}`}
+                          href={isSoukdayVendor ? "/epicerie-soukday" : `/boutique/${product?.seller?.slug || String(storeName).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "boutique"}/`}
                           className="text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline"
                         >
                           {isFrench ? `Voir toute la sélection ${storeName}` : `Shop all ${storeName}`}
@@ -1126,7 +1130,7 @@ const ProductDetail = ({ slug: propSlug }) => {
 
                       {/* Secondary Action: Browse Store */}
                       <LocalizedLink
-                        href={isSoukdayVendor ? "/epicerie-soukday" : `/store/${product?.seller?.slug || String(storeName).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "store"}`}
+                        href={isSoukdayVendor ? "/epicerie-soukday" : `/boutique/${product?.seller?.slug || String(storeName).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "boutique"}/`}
                         className="w-full bg-[#E8E9EB] hover:bg-[#DCDDE0] text-stone-900 font-extrabold text-sm py-3 px-6 rounded-full transition-all flex items-center justify-center block text-center"
                       >
                         {isFrench ? `Explorer ${storeName}` : `Browse ${storeName}`}

@@ -94,7 +94,7 @@ export default function PopularProductsSection({ products = [] }: PopularProduct
                 <div>
                   {/* Product Visual & Top Floating Instacart-style Add Button */}
                   <div className="relative aspect-square rounded-2xl overflow-hidden bg-stone-50/70 p-2 sm:p-2.5 mb-2 flex items-center justify-center group-hover:bg-white transition-colors duration-300">
-                    <Link href={`/product/${product.slug || product.id}`} className="w-full h-full flex items-center justify-center">
+                    <Link href={`/produit/${product.slug || product.id}/`} className="w-full h-full flex items-center justify-center">
                       <img
                         src={product.image}
                         alt={product.name}
@@ -158,7 +158,7 @@ export default function PopularProductsSection({ products = [] }: PopularProduct
                   </div>
 
                   {/* Product Details */}
-                  <Link href={`/product/${product.slug || product.id}`} className="block group/link">
+                  <Link href={`/produit/${product.slug || product.id}/`} className="block group/link">
                     {/* Price Badge with Hero Banner Color (#FCEFEA) */}
                     <div className="flex items-center flex-wrap gap-1">
                       <div className="inline-flex items-start px-1.5 py-0.5 rounded-lg bg-[#FCEFEA] border border-[#F68B62]/20 shadow-2xs">

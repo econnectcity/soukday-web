@@ -23,7 +23,7 @@ export default function StorePage() {
   return (
     <>
       <MetaData
-        pageName="/store"
+        pageName="/boutique"
         title={metaTitle}
         description={metaDesc}
       />

@@ -503,7 +503,7 @@ const VerticleProductCard = ({ product, largeImage = false }) => {
   return (
     <div className="h-full">
       <LocalizedLink
-        href={`/product/${product?.slug}`}
+        href={`/produit/${product?.slug}/`}
         className="flex flex-col gap-3 group w-full h-full p-3 bg-white dark:bg-zinc-900 rounded-2xl border border-gray-100 dark:border-zinc-800 shadow-sm hover:shadow-md hover:border-[#EE7E52]/40 transition-all textColor"
       >
         {/* Image */}

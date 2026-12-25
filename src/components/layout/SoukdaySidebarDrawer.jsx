@@ -125,7 +125,11 @@ export default function SoukdaySidebarDrawer({
             <Link
               href="/sellers"
               onClick={onClose}
-              className={navLinkClass(pathname.startsWith('/sellers') || pathname.startsWith('/store'))}
+              className={navLinkClass(
+                pathname.startsWith('/sellers') ||
+                  pathname.startsWith('/store') ||
+                  pathname.startsWith('/boutique')
+              )}
             >
               <StoreIcon className="w-4 h-4 text-stone-500" />
               <span>{isFrench ? 'Tous les commerces & boucheries' : 'All Stores & Butchers'}</span>

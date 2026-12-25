@@ -10,7 +10,7 @@ const HomeOfferSection = ({ offer }) => {
 
   const handleOfferClick = () => {
     if (offer?.type == "product") {
-      router.push(`/product/${offer?.product?.slug}`);
+      router.push(`/produit/${offer?.product?.slug}/`);
     } else if (offer?.type == "category") {
       if (offer?.category?.has_child == true) {
         router.push(`/categories/${offer?.type_slug}`);

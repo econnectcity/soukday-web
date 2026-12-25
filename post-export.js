@@ -77,19 +77,32 @@ const htaccessContent = `<IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Handle Next.js dynamic routes (product detail, categories, blog, order details)
+  # Handle Next.js dynamic routes (French canonical URLs matching soukday.ca)
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^produit/([^/]+)$ /produit/$1/ [R=301,L]
+  RewriteRule ^produit/([^/]+)/$ /produit/[slug].html [L]
+  RewriteRule ^produit/?$ /products.html [L]
+
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^boutique/(.+)$ /boutique/$1/ [R=301,L]
+  RewriteRule ^boutique/(.+)/$ /boutique/[...slug].html [L]
+  RewriteRule ^boutique/?$ /sellers.html [L]
+
+  # 301 redirect legacy English product & store URLs to French canonical URLs
+  RewriteRule ^product/([^/]+)/?$ /produit/$1/ [R=301,L]
+  RewriteRule ^product/?$ /products.html [L]
+  RewriteRule ^store/(.+?)/?$ /boutique/$1/ [R=301,L]
+  RewriteRule ^store/?$ /sellers.html [L]
+  RewriteRule ^seller/(.+?)/?$ /boutique/$1/ [R=301,L]
+  RewriteRule ^seller/?$ /sellers.html [L]
+
+  # Blog, categories & order dynamic routes
   RewriteRule ^blog/([^/]+)/?$ /blog/[slug].html [L]
   RewriteRule ^blog/?$ /blogs.html [L]
-  RewriteRule ^product/([^/]+)/?$ /product/[slug].html [L]
-  RewriteRule ^product/?$ /products.html [L]
   RewriteRule ^categories/(.+)/?$ /categories/[...slug].html [L]
   RewriteRule ^categories/?$ /404.html [L]
   RewriteRule ^category/(.+)/?$ /category/[...slug].html [L]
   RewriteRule ^category/?$ /404.html [L]
-  RewriteRule ^store/(.+)/?$ /store/[...slug].html [L]
-  RewriteRule ^store/?$ /sellers.html [L]
-  RewriteRule ^seller/(.+)/?$ /seller/[...slug].html [L]
-  RewriteRule ^seller/?$ /sellers.html [L]
   RewriteRule ^order-detail/([^/]+)/?$ /order-detail/[orderid].html [L]
   RewriteRule ^order-detail/?$ /order-detail.html [L]
   RewriteRule ^profile/orderhistory/([^/]+)/?$ /profile/orderhistory/[orderid].html [L]

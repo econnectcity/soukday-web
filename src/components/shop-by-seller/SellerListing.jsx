@@ -58,7 +58,7 @@ const SellerListing = () => {
           .replace(/[\u0300-\u036f]/g, '')
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '') || `store-${seller?.id}`;
-        router.push(`/store/${storeSlug}`);
+        router.push(`/boutique/${storeSlug}/`);
     }
 
     return (

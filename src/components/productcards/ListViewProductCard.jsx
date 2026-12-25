@@ -487,7 +487,7 @@ const ListViewProductCard = ({ product }) => {
   return (
     <div className="h-full">
       <LocalizedLink
-        href={`/product/${product?.slug}`}
+        href={`/produit/${product?.slug}/`}
         className="flex h-full bg-white rounded-2xl border border-zinc-200 overflow-hidden group headerBackgroundColor textColor"
       >
         {/* Left: info */}

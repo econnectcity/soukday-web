@@ -73,7 +73,7 @@ export default function OtherStoresSection({
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '') || `store-${store.id}`;
-    router.push(`/store/${storeSlug}`);
+    router.push(`/boutique/${storeSlug}/`);
   };
 
   /**

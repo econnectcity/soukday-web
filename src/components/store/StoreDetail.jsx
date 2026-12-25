@@ -179,9 +179,17 @@ export default function StoreDetail() {
     }
   }, [setting, webSettings]);
 
-  // Slug resolution
+  // Slug resolution (supports /boutique/<slug>/ and legacy /store/ or /seller/)
   const slugArray = Array.isArray(slug) ? slug : slug ? [slug] : [];
-  const currentSlug = (slugArray[slugArray.length - 1] || '').trim();
+  const pathStoreMatch =
+    typeof window !== 'undefined'
+      ? window.location.pathname.match(/\/(?:boutique|store|seller)\/([^/?#]+)/i)
+      : null;
+  const currentSlug = (
+    slugArray[slugArray.length - 1] ||
+    (pathStoreMatch?.[1] ? decodeURIComponent(pathStoreMatch[1]) : '') ||
+    ''
+  ).trim();
 
   const slugify = (text = '') =>
     String(text)
@@ -1357,7 +1365,7 @@ export default function StoreDetail() {
         {/* Top Image + Floating Orange "+ Ajouter" button */}
         <div className="relative w-full h-24 sm:h-28 rounded-xl overflow-hidden bg-white mb-1.5 flex items-center justify-center">
           <Link
-            href={`/product/${productSlug}`}
+            href={`/produit/${productSlug}/`}
             className="w-full h-full flex items-center justify-center cursor-pointer"
           >
             <img
@@ -1437,7 +1445,7 @@ export default function StoreDetail() {
 
         {/* Product Details (Tight, natural flow without empty space) */}
         <div className="flex flex-col">
-          <Link href={`/product/${productSlug}`} className="block group/link cursor-pointer">
+          <Link href={`/produit/${productSlug}/`} className="block group/link cursor-pointer">
             {/* Price (Instacart style with superscript cents: e.g. 15^27 $) */}
             <div className="flex items-baseline gap-1 leading-none">
               <span className="text-base sm:text-lg font-black text-stone-900 tracking-tight group-hover/link:text-[#F68B62] transition-colors">

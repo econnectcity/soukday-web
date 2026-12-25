@@ -85,11 +85,11 @@ export default function Index(props = {}) {
   const schemaMarkup = props.schemaMarkup || null;
   const favicon = props.favicon || null;
 
-  const pageUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/product/${slug}`;
+  const pageUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/produit/${slug}/`;
   return (
     <>
       <MetaData
-        pageName="/product/"
+        pageName="/produit/"
         title={title}
         description={description}
         keywords={keywords}

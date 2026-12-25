@@ -350,7 +350,7 @@ const ProductDetailModal = ({
   };
   const handleCopyToClipboard = () => {
     navigator.clipboard.writeText(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/product/${product?.slug}`
+      `${process.env.NEXT_PUBLIC_BASE_URL}/produit/${product?.slug}/`
     );
     toast.success(t("link_copied_to_clipboard"));
   };
@@ -756,17 +756,17 @@ const ProductDetailModal = ({
                       </span>
                       <div className="flex gap-3">
                         <WhatsappShareButton
-                          url={`${process.env.NEXT_PUBLIC_BASE_URL}/product/${product?.slug}`}
+                          url={`${process.env.NEXT_PUBLIC_BASE_URL}/produit/${product?.slug}/`}
                         >
                           <WhatsappIcon className="h-8 w-8 rounded-full" />
                         </WhatsappShareButton>
                         <TwitterShareButton
-                          url={`${process.env.NEXT_PUBLIC_BASE_URL}/product/${product?.slug}`}
+                          url={`${process.env.NEXT_PUBLIC_BASE_URL}/produit/${product?.slug}/`}
                         >
                           <TwitterIcon className="h-8 w-8 rounded-full" />
                         </TwitterShareButton>
                         <FacebookShareButton
-                          url={`${process.env.NEXT_PUBLIC_BASE_URL}/product/${product?.slug}`}
+                          url={`${process.env.NEXT_PUBLIC_BASE_URL}/produit/${product?.slug}/`}
                         >
                           <FacebookIcon className="h-8 w-8 rounded-full" />
                         </FacebookShareButton>
