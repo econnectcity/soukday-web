@@ -455,7 +455,7 @@ const Products = () => {
                     productResult?.map((product) => {
                       return filter?.grid_view ? (
                         <div
-                          className=" col-span-4 md:col-span-3 lg:col-span-3 xl:col-span-2 "
+                          className=" col-span-6 md:col-span-3 lg:col-span-3 xl:col-span-2 "
                           key={product?.id}
                         >
                           <VerticleProductCard product={product} />

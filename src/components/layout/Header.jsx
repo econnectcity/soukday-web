@@ -331,29 +331,29 @@ export default function Header() {
           <div className="flex items-center justify-between gap-3 sm:gap-4">
             
             {/* 1. Hamburger Sidebar Menu + Header Logo */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsSidebarMenuOpen(true)}
-                className="p-2 -ml-1 rounded-full hover:bg-stone-100 active:scale-95 text-stone-800 transition-colors cursor-pointer shrink-0"
+                className="p-1.5 sm:p-2 -ml-1 rounded-full hover:bg-stone-100 active:scale-95 text-stone-800 transition-colors cursor-pointer shrink-0"
                 aria-label={isFrench ? 'Ouvrir le menu' : 'Open menu'}
                 title={isFrench ? 'Menu' : 'Menu'}
               >
                 <Menu className="w-5 h-5 text-stone-800" />
               </button>
-              <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-              {headerLogo ? (
-                <img 
-                  src={headerLogo} 
-                  alt={siteTitle} 
-                  className="h-9 sm:h-11 w-auto max-w-[170px] sm:max-w-[190px] object-contain group-hover:scale-105 transition-transform" 
-                  onError={(e) => {
-                    if (typeof window !== 'undefined' && e.currentTarget.src !== window.location.origin + '/images/logo.png') {
-                      e.currentTarget.src = '/images/logo.png';
-                    }
-                  }}
-                />
-              ) : (
+              <Link href="/" className="flex items-center gap-2 shrink-0 group">
+                {headerLogo ? (
+                  <img 
+                    src={headerLogo} 
+                    alt={siteTitle} 
+                    className="h-7 sm:h-11 w-auto max-w-[110px] sm:max-w-[190px] object-contain group-hover:scale-105 transition-transform" 
+                    onError={(e) => {
+                      if (typeof window !== 'undefined' && e.currentTarget.src !== window.location.origin + '/images/logo.png') {
+                        e.currentTarget.src = '/images/logo.png';
+                      }
+                    }}
+                  />
+                ) : (
                 <>
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#F68B62] to-[#ff9e7a] flex items-center justify-center text-white font-black text-xl shadow-md shadow-[#F68B62]/20 group-hover:scale-105 transition-transform">
                     S
@@ -398,10 +398,10 @@ export default function Header() {
               </div>
             </button>
 
-            {/* 3. Bigger & Wide Search Bar */}
+            {/* 3. Bigger & Wide Search Bar (Desktop/Tablet inline; Mobile moves to full-width row below) */}
             <div 
               ref={searchContainerRef}
-              className="flex-1 relative min-w-0 transition-all duration-300 max-w-2xl lg:max-w-3xl"
+              className="hidden sm:block flex-1 relative min-w-0 transition-all duration-300 max-w-2xl lg:max-w-3xl"
             >
               <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full">
                 <input
@@ -576,7 +576,7 @@ export default function Header() {
             </div>
 
             {/* 4. Right Action Controls: Language, Login Icon, Cart Icon */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               {/* Language Switcher - Circular button like cart with Canadian flag & opposite target language */}
               <button 
                 type="button" 
@@ -593,13 +593,13 @@ export default function Header() {
                 }}
                 title={isFrench ? "Passer en anglais / Switch to English" : "Passer en français / Switch to French"}
                 aria-label={isFrench ? "Passer en anglais" : "Switch to French"}
-                className="group relative flex items-center justify-center w-11 sm:w-12 h-11 sm:h-12 rounded-full border border-stone-200/80 bg-white hover:bg-stone-50 hover:border-stone-400 text-stone-900 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
+                className="group relative flex items-center justify-center w-9 sm:w-12 h-9 sm:h-12 rounded-full border border-stone-200/80 bg-white hover:bg-stone-50 hover:border-stone-400 text-stone-900 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
               >
-                <div className="flex items-center justify-center gap-1 select-none">
-                  <span className="w-4 h-3 rounded-[2px] overflow-hidden border border-stone-200/60 shadow-2xs shrink-0 flex items-center justify-center">
+                <div className="flex items-center justify-center gap-0.5 sm:gap-1 select-none">
+                  <span className="w-3.5 sm:w-4 h-2.5 sm:h-3 rounded-[2px] overflow-hidden border border-stone-200/60 shadow-2xs shrink-0 flex items-center justify-center">
                     <CanadaFlag className="w-full h-full object-cover" />
                   </span>
-                  <span className="text-[11px] sm:text-xs font-black tracking-tight text-stone-800 group-hover:text-[#F68B62] transition-colors">
+                  <span className="text-[10px] sm:text-xs font-black tracking-tight text-stone-800 group-hover:text-[#F68B62] transition-colors">
                     {isFrench ? "EN" : "FR"}
                   </span>
                 </div>
@@ -610,7 +610,7 @@ export default function Header() {
                 <Link
                   href="/profile"
                   title={user.name || (isFrench ? 'Mon compte' : 'My Account')}
-                  className="flex items-center gap-2 px-3.5 sm:px-4.5 h-11 sm:h-12 rounded-full border border-stone-200/80 bg-stone-50 hover:bg-[#FCEFEA] hover:border-[#F68B62]/40 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer shrink-0"
+                  className="flex items-center gap-2 px-2.5 sm:px-4.5 h-9 sm:h-12 rounded-full border border-stone-200/80 bg-stone-50 hover:bg-[#FCEFEA] hover:border-[#F68B62]/40 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer shrink-0"
                   aria-label={user.name || (isFrench ? 'Mon compte' : 'Account')}
                 >
                   <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-full bg-[#FCEFEA] flex items-center justify-center text-[#F68B62] font-bold text-xs border border-[#F68B62]/30 shrink-0">
@@ -621,22 +621,20 @@ export default function Header() {
                   </span>
                 </Link>
               ) : (
-                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                  {/* Connexion (Log in) - Same size top to bottom as search bar */}
+                <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                   <button
                     type="button"
                     onClick={handleOpenLogin}
-                    className="h-11 sm:h-12 px-4 sm:px-6 rounded-full bg-white hover:bg-stone-50 border border-stone-300 hover:border-stone-400 text-stone-900 font-semibold text-xs sm:text-sm tracking-tight transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs whitespace-nowrap flex items-center justify-center"
+                    className="h-9 sm:h-12 px-2.5 sm:px-6 rounded-full bg-white hover:bg-stone-50 border border-stone-300 hover:border-stone-400 text-stone-900 font-semibold text-[11px] sm:text-sm tracking-tight transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs whitespace-nowrap flex items-center justify-center"
                     title={isFrench ? "Connexion" : "Log in"}
                   >
                     {isFrench ? "Connexion" : "Log in"}
                   </button>
 
-                  {/* S’inscrire (Sign up) - Same size top to bottom as search bar */}
                   <button
                     type="button"
                     onClick={handleOpenRegister}
-                    className="h-11 sm:h-12 px-4 sm:px-6 rounded-full bg-[#F68B62] hover:bg-[#e07750] border border-[#F68B62] text-white font-semibold text-xs sm:text-sm tracking-tight transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap flex items-center justify-center"
+                    className="h-9 sm:h-12 px-2.5 sm:px-6 rounded-full bg-[#F68B62] hover:bg-[#e07750] border border-[#F68B62] text-white font-semibold text-[11px] sm:text-sm tracking-tight transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap flex items-center justify-center"
                     title={isFrench ? "S’inscrire" : "Sign up"}
                   >
                     {isFrench ? "S’inscrire" : "Sign up"}
@@ -644,22 +642,52 @@ export default function Header() {
                 </div>
               )}
 
-              {/* Cart Icon (Red circular button matching 2nd image, same height as search bar) */}
+              {/* Cart Icon */}
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="relative flex items-center justify-center w-11 sm:w-12 h-11 sm:h-12 bg-red-500 hover:bg-red-600 active:bg-red-700 text-white rounded-full shadow-md shadow-red-500/25 hover:shadow-lg hover:shadow-red-500/35 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
+                className="relative flex items-center justify-center w-9 sm:w-12 h-9 sm:h-12 bg-red-500 hover:bg-red-600 active:bg-red-700 text-white rounded-full shadow-md shadow-red-500/25 hover:shadow-lg hover:shadow-red-500/35 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
                 title="Panier"
                 aria-label="Panier"
               >
-                <ShoppingCart className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                <ShoppingCart className="w-4 h-4 sm:w-5.5 sm:h-5.5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-stone-900 text-white border-2 border-white text-[10px] font-black h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1 -right-1 bg-stone-900 text-white border-2 border-white text-[10px] font-black h-4.5 min-w-[18px] sm:h-5 sm:min-w-[20px] px-1 rounded-full flex items-center justify-center shadow-xs">
                     {cartCount}
                   </span>
                 )}
               </button>
             </div>
+          </div>
+
+          {/* Mobile Full-Width Search Bar */}
+          <div className="sm:hidden mt-2.5">
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center w-full">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                placeholder={isFrench ? "Rechercher des produits et des magasins…" : "Search products and stores..."}
+                className="w-full h-10 pl-10 pr-9 rounded-full bg-[#FCEFEA] focus:bg-white border border-[#F68B62]/25 focus:border-[#F68B62] text-xs text-stone-900 placeholder-stone-500/80 focus:outline-none focus:ring-2 focus:ring-[#F68B62]/20 transition-all"
+              />
+              <button
+                type="submit"
+                aria-label={isFrench ? "Rechercher" : "Search"}
+                className="absolute left-3 text-[#F68B62] p-1 flex items-center justify-center cursor-pointer"
+              >
+                {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+              </button>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label={isFrench ? "Effacer la recherche" : "Clear search"}
+                  className="absolute right-3 text-xs text-[#F68B62] bg-white rounded-full w-5 h-5 flex items-center justify-center cursor-pointer shadow-2xs"
+                >
+                  ×
+                </button>
+              )}
+            </form>
           </div>
 
           {/* Mobile Location bar */}
