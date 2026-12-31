@@ -261,7 +261,7 @@ const BreadCrumb = ({ title }) => {
 
   return (
     <section className="p-3 md:p-6 breadCrumbBg">
-      <div className=" container px-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between flex-col gap-1 md:flex-row">
           <p className="text-xl font-bold capitalize">
             {title

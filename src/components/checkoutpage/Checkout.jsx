@@ -1272,7 +1272,7 @@ const Checkout = () => {
   ) : (
     <section>
       <BreadCrumb />
-      <div className="container px-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {paymentLoading ? (
           <CheckoutSkeleton />
         ) : (

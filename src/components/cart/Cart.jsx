@@ -229,7 +229,7 @@ const Cart = () => {
     return (
       <section>
         <BreadCrumb />
-        <div className="container">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center h-full my-auto mx-10">
             <div className="flex items-center justify-center flex-col gap-2 my-4">
               <Image
@@ -266,7 +266,7 @@ const Cart = () => {
   return (
     <section>
       <BreadCrumb />
-      <div className="container">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {loading ? (
           // Show skeleton when updating cart
           <div className="my-12 px-2">
