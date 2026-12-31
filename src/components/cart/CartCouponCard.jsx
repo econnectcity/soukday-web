@@ -66,12 +66,12 @@ const CartCouponCard = ({
     );
 
   return (
-    <div className="max-w-[702px] p-4  border  rounded-md cardBorder">
+    <div className="bg-white p-5 sm:p-6 border border-stone-200/80 rounded-2xl shadow-2xs">
       {user?.jwtToken && (
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-sm font-medium ">{t("have_coupon")}</h3>
+        <div className="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+          <h3 className="text-sm font-bold text-stone-800">{t("have_coupon")}</h3>
           <button
-            className="px-3 py-1 text-sm font-medium border rounded hover:primaryBackColor hover:text-white"
+            className="px-3.5 py-1.5 text-xs font-bold border border-[#F68B62]/40 text-[#F68B62] rounded-full hover:bg-[#F68B62] hover:text-white transition-colors cursor-pointer"
             onClick={() => setShowCouponCode(true)}
           >
             {t("view_coupon")}
@@ -135,9 +135,9 @@ const CartCouponCard = ({
 
       <hr className="mb-4 border-gray-300" />
 
-      <div className="flex flex-wrap justify-between gap-2 items-center mb-4 backgroundColor p-3 rounded">
-        <p className="text-lg font-bold ">{t("total")}</p>
-        <p className="text-lg font-bold">
+      <div className="flex flex-wrap justify-between gap-2 items-center mb-5 bg-[#FCEFEA]/70 border border-[#F68B62]/15 px-4 py-3.5 rounded-xl">
+        <p className="text-base sm:text-lg font-black text-[#141a1f]">{t("total")}</p>
+        <p className="text-lg sm:text-xl font-black text-[#F68B62]">
           {setting?.currency}{" "}
           {cart?.promo_code
             ? cartTotlaWithDiscount?.toFixed(
@@ -150,13 +150,13 @@ const CartCouponCard = ({
       </div>
               
       <button
-        className="w-full py-2 mb-2 text-sm font-medium text-white primaryBackColor rounded md:w-[270px] lg:w-full"
+        className="w-full py-3 mb-2.5 text-sm font-bold text-white bg-[#F68B62] hover:bg-[#e07750] rounded-full shadow-md shadow-[#F68B62]/20 transition-all cursor-pointer"
         onClick={handleToCheckOut}
       >
         {t("proceed_to_checkout")}
       </button>
       <button
-        className="w-full py-2 rounded-sm text-sm font-medium  hover:primaryBackColor hover:text-white md:w-[270px] lg:w-full"
+        className="w-full py-2.5 rounded-full text-sm font-bold text-stone-700 hover:text-[#F68B62] border border-stone-200 hover:border-[#F68B62]/40 transition-all cursor-pointer"
         onClick={handleToProducts}
       >
         {t("continue_shopping")}

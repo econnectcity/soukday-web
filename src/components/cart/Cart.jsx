@@ -252,7 +252,7 @@ const Cart = () => {
                   setShowCouponCode(false);
                   dispatch(clearCartPromo());
                 }}
-                className="primaryBackColor text-white font-bold p-1 rounded-sm"
+                className="px-6 py-2.5 rounded-full bg-[#F68B62] hover:bg-[#e07750] text-white text-sm font-bold shadow-sm transition-all cursor-pointer"
               >
                 {t("empty_cart_list_button_name")}
               </button>
@@ -274,30 +274,37 @@ const Cart = () => {
           </div>
         ) : (
           // Show cart content
-          <div className="my-12 px-2">
-            <div className="flex flex-col gap-1">
-              <h1 className="font-bold text-2xl">{t("myCart")}</h1>
-              <p className="font-medium text-base">
+          <div className="my-8 sm:my-10">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-stone-200/80">
+              <div className="flex items-center gap-3">
+                <h1 className="font-black text-2xl sm:text-3xl text-[#141a1f] tracking-tight">
+                  {t("myCart")}
+                </h1>
+                <span className="px-3 py-1 rounded-full bg-[#FCEFEA] text-[#F68B62] text-xs font-extrabold">
+                  {cartProductsData?.length}
+                </span>
+              </div>
+              <p className="font-medium text-xs sm:text-sm text-stone-500">
                 {`${t("there_are")} ${cartProductsData?.length} ${t(
                   "product_in_your_cart"
                 )}`}
               </p>
             </div>
-            <div className="grid grid-cols-12 gap-4 mt-6">
-              <div className="col-span-12 lg:col-span-8 cardBorder rounded-sm w-full overflow-hidden self-start">
+            <div className="grid grid-cols-12 gap-6 mt-6 items-start">
+              <div className="col-span-12 lg:col-span-8 bg-white border border-stone-200/80 rounded-2xl shadow-2xs w-full overflow-hidden self-start">
                 <div className="w-full overflow-x-auto">
-                  <div className="grid grid-cols-12 gap-4 min-w-0 md:min-w-[600px] p-4 font-medium border-b border-gray-300 backgroundColor">
-                    <div className="col-span-4 font-bold">{t("product")}</div>
-                    <div className="col-span-2 text-center font-bold hidden md:block">
+                  <div className="grid grid-cols-12 gap-4 min-w-0 md:min-w-[600px] px-5 py-3.5 text-xs font-extrabold uppercase tracking-wider text-stone-600 border-b border-stone-200/80 bg-[#FCEFEA]/50">
+                    <div className="col-span-4">{t("product")}</div>
+                    <div className="col-span-2 text-center hidden md:block">
                       {t("price")}
                     </div>
-                    <div className="col-span-3 text-center font-bold hidden md:block">
+                    <div className="col-span-3 text-center hidden md:block">
                       {t("quantity")}
                     </div>
-                    <div className="col-span-2 text-center font-bold hidden md:block">
+                    <div className="col-span-2 text-center hidden md:block">
                       {t("total")}
                     </div>
-                    <div className="col-span-1 text-center font-bold hidden md:block">
+                    <div className="col-span-1 text-center hidden md:block">
                       {t("action")}
                     </div>
                   </div>
