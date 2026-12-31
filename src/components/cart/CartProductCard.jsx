@@ -386,19 +386,30 @@ const CartProductCard = ({
           )}
         </div>
 
-        {/* Quantity Selector */}
-        <div className="col-span-3 flex items-center justify-center rounded cardBorder">
-          <button className="px-2 py-1" onClick={handleQuantityDecrease}>
-            <FaMinus />
-          </button>
-          <input
-            className="py-1 text-base w-2/3 text-center"
-            value={addedQuantity}
-            disabled
-          />
-          <button className="px-2 py-1" onClick={handleQuantityIncrease}>
-            <FaPlus />
-          </button>
+        {/* Quantity Selector (Orange pill matching product cards, min 1, no delete icon) */}
+        <div className="col-span-3 flex items-center justify-center">
+          <div className="inline-flex items-center bg-[#F68B62] text-white rounded-full p-0.5 shadow-md">
+            <button
+              type="button"
+              onClick={handleQuantityDecrease}
+              disabled={Number(addedQuantity) <= 1}
+              className="w-7 h-7 rounded-full hover:bg-black/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+              aria-label="Diminuer"
+            >
+              <FaMinus className="w-3 h-3" />
+            </button>
+            <span className="text-xs sm:text-sm font-black px-3 select-none">
+              {addedQuantity}
+            </span>
+            <button
+              type="button"
+              onClick={handleQuantityIncrease}
+              className="w-7 h-7 rounded-full hover:bg-black/20 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+              aria-label="Augmenter"
+            >
+              <FaPlus className="w-3 h-3" />
+            </button>
+          </div>
         </div>
 
         {/* Total Price */}
@@ -482,18 +493,27 @@ const CartProductCard = ({
         </div>
         <div className="flex justify-between border-t items-center  pt-2">
           <div className="text-center font-bold">{t("quantity")}</div>
-          {/* Quantity Selector */}
-          <div className="flex items-center justify-center rounded cardBorder">
-            <button className="px-2 py-1" onClick={handleQuantityDecrease}>
-              <FaMinus />
+          {/* Quantity Selector (Orange pill matching product cards, min 1, no delete icon) */}
+          <div className="inline-flex items-center bg-[#F68B62] text-white rounded-full p-0.5 shadow-md">
+            <button
+              type="button"
+              onClick={handleQuantityDecrease}
+              disabled={Number(addedQuantity) <= 1}
+              className="w-7 h-7 rounded-full hover:bg-black/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+              aria-label="Diminuer"
+            >
+              <FaMinus className="w-3 h-3" />
             </button>
-            <input
-              className="py-1 text-base max-w-[97px] text-center"
-              value={addedQuantity}
-              disabled
-            />
-            <button className="px-2 py-1" onClick={handleQuantityIncrease}>
-              <FaPlus />
+            <span className="text-xs font-black px-2.5 select-none">
+              {addedQuantity}
+            </span>
+            <button
+              type="button"
+              onClick={handleQuantityIncrease}
+              className="w-7 h-7 rounded-full hover:bg-black/20 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+              aria-label="Augmenter"
+            >
+              <FaPlus className="w-3 h-3" />
             </button>
           </div>
         </div>

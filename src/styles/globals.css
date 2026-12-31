@@ -1025,3 +1025,10 @@ input[type=number] {
 .soukday-phone-pill .react-tel-input .flag-dropdown {
   border-radius: 12px 0 0 12px !important;
 }
+
+:root {
+  --toastify-color-success: #F68B62;
+  --toastify-icon-color-success: #F68B62;
+  --toastify-color-progress-success: #F68B62;
+}
+
