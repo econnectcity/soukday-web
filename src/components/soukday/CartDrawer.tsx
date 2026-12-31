@@ -164,9 +164,9 @@ export default function CartDrawer() {
         onClick={() => setIsCartOpen(false)}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10 pointer-events-none">
+      <div className="fixed inset-y-0 right-0 w-full sm:w-auto max-w-full flex justify-end sm:pl-10 pointer-events-none">
         <div 
-          className={`w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between pointer-events-auto transform transition-transform duration-350 ease-out ${
+          className={`w-full sm:w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between pointer-events-auto transform transition-transform duration-350 ease-out ${
             isCartOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
