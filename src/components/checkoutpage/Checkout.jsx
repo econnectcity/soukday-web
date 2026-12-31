@@ -2049,10 +2049,7 @@ const Checkout = () => {
                                 </div>
 
                                 <div className="space-y-2.5">
-                                  {(options.some((o) => !["easypost", "purolator", "fedex", "ups"].includes(o?.provider))
-                                    ? options.filter((o) => !["easypost", "purolator", "fedex", "ups"].includes(o?.provider))
-                                    : options
-                                  ).map((opt, idx) => {
+                                  {options.map((opt, idx) => {
                                     const isSelected =
                                       currentSel?.option_key === opt.option_key &&
                                       (currentSel?.rate_id || null) === (opt.rate_id || null);
