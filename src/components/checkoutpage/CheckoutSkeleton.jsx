@@ -5,7 +5,7 @@ import { t } from "@/utils/translation";
 
 const CheckoutSkeleton = () => {
     return (
-        <div className='flex justify-center flex-col items-center container'>
+        <div className='flex justify-center flex-col items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
             {/* Stepper Skeleton */}
             <div className='flex w-full lg:w-1/2 justify-center my-8'>
                 <div className="flex justify-center items-center space-x-4 w-full">

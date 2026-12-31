@@ -109,7 +109,7 @@ export const CartCouponSkeleton = () => (
 // Complete cart page skeleton
 export const CartPageSkeleton = () => (
   <section>
-    <div className="container">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="my-12 px-2">
         {/* Header skeleton */}
         <div className="flex flex-col gap-1 mb-6">
