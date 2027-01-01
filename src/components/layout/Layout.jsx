@@ -14,6 +14,7 @@ import { useRouter } from "next/router";
 import Loader from "../loader/Loader";
 import dynamic from "next/dynamic";
 import { setModules, setActiveModule } from "@/redux/slices/moduleSlice";
+import { setCity } from "@/redux/slices/citySlice";
 
 const PushNotification = dynamic(
   () => import("../firebasenotification/PushNotification"),
@@ -44,6 +45,55 @@ const Layout = ({ children, hideHeader = false, hideFooter = false }) => {
 
   const modules = useSelector((state) => state.Module.modules);
   const activeModuleId = useSelector((state) => state.Module.activeModuleId);
+  const city = useSelector((state) => state.City.city);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !navigator?.geolocation) return;
+    if (city?.latitude && city?.longitude) return;
+    if (sessionStorage.getItem("soukday_geo_attempted")) return;
+    sessionStorage.setItem("soukday_geo_attempted", "1");
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const result = await api.getCity({ latitude: lat, longitude: lng });
+          if (result?.status == 1 && result?.data) {
+            dispatch(
+              setCity({
+                data: {
+                  id: result.data.id,
+                  name: result.data.name || "",
+                  state: result.data.state || "",
+                  formatted_address: result.data.formatted_address || result.data.name || "",
+                  latitude: result.data.latitude ?? lat,
+                  longitude: result.data.longitude ?? lng,
+                  min_amount_for_free_delivery: result.data.min_amount_for_free_delivery,
+                  delivery_charge_method: result.data.delivery_charge_method,
+                  fixed_charge: result.data.fixed_charge,
+                  per_km_charge: result.data.per_km_charge,
+                  time_to_travel: result.data.time_to_travel,
+                  max_deliverable_distance: result.data.max_deliverable_distance,
+                  distance: result.data.distance,
+                },
+              })
+            );
+          }
+        } catch (err) {
+          console.log("Auto geolocation getCity error:", err);
+        }
+      },
+      (error) => {
+        console.log("Auto geolocation permission/error:", error);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 15000,
+        maximumAge: 300000,
+      }
+    );
+  }, []);
 
   useEffect(() => {
     if (!modules?.length || !activeModuleId) return;
