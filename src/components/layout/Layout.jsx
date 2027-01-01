@@ -49,7 +49,6 @@ const Layout = ({ children, hideHeader = false, hideFooter = false }) => {
 
   useEffect(() => {
     if (typeof window === "undefined" || !navigator?.geolocation) return;
-    if (city?.latitude && city?.longitude) return;
     if (sessionStorage.getItem("soukday_geo_attempted")) return;
     sessionStorage.setItem("soukday_geo_attempted", "1");
 
